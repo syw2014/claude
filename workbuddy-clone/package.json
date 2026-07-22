@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
     "test:main": "vitest run --config vitest.main.config.ts",
     "test:renderer": "vitest run --config vitest.renderer.config.ts",
     "test": "npm run test:main && npm run test:renderer",
@@ -26,7 +27,10 @@
     "@playwright/test": "^1.46.0",
     "zod": "^3.23.0",
     "zustand": "^4.5.0",
-    "react-markdown": "^9.0.0"
+    "react-markdown": "^9.0.0",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0"
   },
   "dependencies": {
     "react": "^18.3.0",
