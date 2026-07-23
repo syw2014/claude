@@ -13,7 +13,7 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
 
   return (
     <div className="workspace-picker">
-      <button type="button" onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
         {value ?? '选择工作空间'} ⌄
       </button>
       {open && (

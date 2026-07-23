@@ -20,7 +20,7 @@ export function ModelPicker({ value, onChange }: ModelPickerProps) {
 
   return (
     <div className="model-picker">
-      <button type="button" onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
         {value} ⌄
       </button>
       {open && (

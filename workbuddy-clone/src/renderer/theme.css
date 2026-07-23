@@ -18,6 +18,8 @@
   --status-success: #30a46c;
 }
 
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
@@ -25,19 +27,223 @@ body {
   background: var(--bg-main);
 }
 
+button { font-family: inherit; }
+
+/* ---------- App shell ---------- */
+
 .app-shell { display: flex; height: 100vh; }
-.app-shell__sidebar { width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); overflow-y: auto; }
+.app-shell__sidebar {
+  width: 260px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.app-shell__sidebar-scroll { flex: 1; overflow-y: auto; padding: 8px; }
 .app-shell__content { flex: 1; overflow-y: auto; }
 
-.nav-sidebar__item { display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer; }
-.nav-sidebar__item--active { background: var(--border-subtle); border-radius: 6px; }
+.app-shell__profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+.app-shell__avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--status-success);
+  flex-shrink: 0;
+}
+.app-shell__username { font-size: 13px; flex: 1; }
+.app-shell__profile-icon { font-size: 14px; opacity: 0.7; }
+
+/* ---------- Nav sidebar ---------- */
+
+.nav-sidebar__brand { font-size: 11px; color: var(--text-secondary); padding: 8px 10px 12px; }
+.nav-sidebar__icon { display: inline-block; width: 16px; text-align: center; }
+.nav-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  margin-bottom: 1px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.nav-sidebar__item:hover { background: var(--border-subtle); }
+.nav-sidebar__item--active { background: var(--border-subtle); font-weight: 600; }
+
+/* ---------- Task list + spaces tree ---------- */
+
+.task-list-sidebar__header,
+.spaces-tree__header {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 14px 10px 4px;
+}
+.task-list-sidebar__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.task-list-sidebar__item:hover { background: var(--border-subtle); }
+.task-list-sidebar__time { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+
+.spaces-tree button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.spaces-tree button:hover { background: var(--border-subtle); }
+.spaces-tree__child { padding: 5px 10px 5px 26px; font-size: 12px; color: var(--text-secondary); }
+
+/* ---------- Composer + its pickers ---------- */
 
 .composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; margin: 12px; }
-.composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; }
+.composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; min-height: 60px; font-family: inherit; }
 .composer__footer { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-/* Direct-child combinator (not the brief's plain descendant form) so this only
- * targets the composer's own send button, not the last button inside a nested
- * dropdown (e.g. ModelPicker/WorkspacePicker's "last child of their own
- * dropdown div" also happens to satisfy `:last-child` under a descendant
- * selector). See task-21-report.md for detail. */
+
+.picker-toggle {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.picker-toggle:hover { background: var(--bg-sidebar); }
+
+.model-picker, .workspace-picker, .permission-toggle { position: relative; display: inline-block; }
+.model-picker__dropdown,
+.workspace-picker__dropdown,
+.permission-toggle__dropdown {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px;
+  min-width: 220px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+.model-picker__option,
+.workspace-picker__dropdown button,
+.workspace-picker__dropdown input {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.workspace-picker__dropdown input { border: 1px solid var(--border-subtle); cursor: text; margin-bottom: 4px; }
+.model-picker__option:hover,
+.workspace-picker__dropdown button:hover { background: var(--bg-sidebar); }
+.model-picker__badge { font-size: 10px; background: var(--status-error); color: #fff; border-radius: 4px; padding: 1px 4px; }
+.model-picker__cost { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+.model-picker__max-mode { display: flex; justify-content: space-between; padding: 6px 8px; font-size: 13px; }
+.permission-toggle__dropdown p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+
+/* Direct-child combinator (not a plain descendant selector) so this only targets the
+ * composer's own send button, not the last button inside a nested open dropdown — see
+ * Task 21's finding: ModelPicker/WorkspacePicker render their own dropdown buttons nested
+ * inside .composer__footer, and the last such button is :last-child of its own parent div. */
 .composer__footer > button:last-child { background: var(--accent-bg); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+
+.trigger-popover {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-main);
+  padding: 4px;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+.trigger-popover__item { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; background: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.trigger-popover__item:hover { background: var(--bg-sidebar); }
+.trigger-popover__empty { padding: 6px 10px; color: var(--text-secondary); font-size: 13px; }
+
+/* ---------- Home screen ---------- */
+
+.home-screen { padding: 48px; max-width: 720px; }
+.home-screen h1 { font-size: 42px; margin: 0 0 4px; }
+.home-screen p { color: var(--text-secondary); margin: 0 0 24px; }
+.home-screen [role='tablist'] { display: flex; gap: 8px; margin-bottom: 24px; }
+.home-screen [role='tab'] {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.home-screen [role='tab'][aria-selected='true'] { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); }
+
+/* ---------- Task conversation view ---------- */
+
+.task-conversation-view { display: flex; flex-direction: column; height: 100%; }
+.task-conversation-view h1 { padding: 20px 24px 0; margin: 0; font-size: 18px; }
+.task-conversation-view__thread { flex: 1; overflow-y: auto; }
+.task-conversation-view__disclaimer { text-align: center; color: var(--text-secondary); font-size: 12px; padding: 8px; margin: 0; }
+
+.assistant-turn { padding: 16px 24px; }
+.assistant-turn__avatar { font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+.assistant-turn__status { color: var(--text-secondary); font-size: 13px; margin-bottom: 12px; }
+
+.thinking-block, .tool-call-card { margin-bottom: 8px; }
+.thinking-block > button, .tool-call-card > button {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-sidebar);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.thinking-block__text { padding: 8px 12px; color: var(--text-secondary); font-size: 13px; }
+.tool-call-card__args { padding: 8px 12px; background: var(--bg-sidebar); border-radius: 8px; font-size: 12px; overflow-x: auto; }
+
+.user-message {
+  align-self: flex-end;
+  background: var(--bg-sidebar);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 0 24px 12px;
+  font-size: 14px;
+  max-width: 70%;
+}
+
+/* ---------- Placeholder screen ---------- */
+
+.placeholder-screen { padding: 48px; color: var(--text-secondary); }
+.placeholder-screen h1 { color: var(--text-primary); font-size: 24px; }

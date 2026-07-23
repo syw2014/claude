@@ -10,7 +10,7 @@ export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
 
   return (
     <div className="permission-toggle">
-      <button type="button" onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
         {value === 'sandboxed' ? '默认权限' : '完全访问'} ⌄
       </button>
       {open && (

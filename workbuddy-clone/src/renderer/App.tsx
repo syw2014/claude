@@ -50,9 +50,16 @@ export function App() {
   return (
     <div className="app-shell">
       <aside className="app-shell__sidebar">
-        <NavSidebar active={route} onNavigate={handleNavigate} />
-        <TaskListSidebar tasks={tasks} onOpenTask={handleOpenTask} />
-        <SpacesTree spaces={[]} />
+        <div className="app-shell__sidebar-scroll">
+          <NavSidebar active={route} onNavigate={handleNavigate} />
+          <TaskListSidebar tasks={tasks} onOpenTask={handleOpenTask} />
+          <SpacesTree spaces={[]} />
+        </div>
+        <div className="app-shell__profile">
+          <span className="app-shell__avatar" aria-hidden="true" />
+          <span className="app-shell__username">开发者</span>
+          <span className="app-shell__profile-icon" aria-hidden="true">🔔</span>
+        </div>
       </aside>
       <main className="app-shell__content">{content}</main>
     </div>
