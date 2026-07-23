@@ -19,7 +19,7 @@ beforeEach(() => {
 describe('App', () => {
   it('shows HomeScreen by default and navigates to a placeholder for other nav items', async () => {
     render(<App />)
-    expect(screen.getByText('你的职场超能力')).toBeInTheDocument()
+    expect(screen.getByText('WorkBuddy，我帮你')).toBeInTheDocument()
 
     await userEvent.click(screen.getByText('自动化'))
     expect(screen.getByText('即将推出')).toBeInTheDocument()

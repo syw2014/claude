@@ -15,7 +15,7 @@ export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
       </button>
       {open && (
         <div className="permission-toggle__dropdown">
-          <p>当前为默认权限，所有操作会在安全沙箱约束内进行，超出范围会请求你的允许。</p>
+          <p>当前为默认权限，所有操作都会在安全沙箱约束内进行，超出范围会请求你的允许。</p>
           <label>
             允许完全访问
             <input

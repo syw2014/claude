@@ -10,10 +10,9 @@ beforeEach(() => {
 })
 
 describe('HomeScreen', () => {
-  it('shows the wordmark, tagline, and category tabs', () => {
+  it('shows the wordmark greeting and category tabs', () => {
     render(<HomeScreen />)
-    expect(screen.getByText('WorkBuddy')).toBeInTheDocument()
-    expect(screen.getByText('你的职场超能力')).toBeInTheDocument()
+    expect(screen.getByText('WorkBuddy，我帮你')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '日常办公' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '代码开发' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '设计创意' })).toBeInTheDocument()

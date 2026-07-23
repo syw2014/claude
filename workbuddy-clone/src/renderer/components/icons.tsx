@@ -209,3 +209,67 @@ export function ChartIcon(props: IconProps) {
     </Svg>
   )
 }
+
+export function ResearchIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="10" cy="10" r="6" />
+      <line x1="8" y1="10" x2="12" y2="10" />
+      <line x1="10" y1="8" x2="10" y2="12" />
+      <line x1="15" y1="15" x2="20" y2="20" />
+    </Svg>
+  )
+}
+
+export function VideoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="6" width="13" height="12" rx="2" />
+      <path d="M16 10l5-3v10l-5-3z" />
+    </Svg>
+  )
+}
+
+export function SlidesIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M9 10l4 3-4 3z" />
+      <line x1="9" y1="21" x2="15" y2="21" />
+    </Svg>
+  )
+}
+
+export function FolderIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 6a1 1 0 011-1h4l2 2h8a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1z" />
+    </Svg>
+  )
+}
+
+export function AddIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <line x1="12" y1="6" x2="12" y2="18" />
+      <line x1="6" y1="12" x2="18" y2="12" />
+    </Svg>
+  )
+}
+
+export function MaxModeIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+      <path d="M8 15V9l4 4 4-4v6" />
+    </Svg>
+  )
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9 5l7 7-7 7" />
+    </Svg>
+  )
+}

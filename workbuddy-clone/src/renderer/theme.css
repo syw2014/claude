@@ -102,6 +102,12 @@ button { font-family: inherit; }
   font-size: 15px;
   color: var(--text-secondary);
 }
+/* Per-item accent colors approximating the real app's colorized nav icons (v5.3.3) — active
+ * state still overrides to text-primary below, so the accent only shows at rest. */
+.nav-sidebar__icon--blue { color: #3b82f6; }
+.nav-sidebar__icon--green { color: #30a46c; }
+.nav-sidebar__icon--orange { color: #e08a2b; }
+.nav-sidebar__icon--teal { color: #14919b; }
 .nav-sidebar__item {
   display: flex;
   align-items: center;
@@ -262,7 +268,18 @@ button { font-family: inherit; }
   font-size: 13px;
   cursor: pointer;
 }
-.workspace-picker__dropdown input { border: 1px solid var(--border-subtle); cursor: text; margin-bottom: 4px; }
+.workspace-picker__search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 0 8px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+.workspace-picker__search input { border: none; cursor: text; margin-bottom: 0; padding: 6px 0; flex: 1; }
+.workspace-picker__search input:focus { outline: none; }
 .model-picker__option:hover,
 .workspace-picker__dropdown button:hover { background: var(--bg-sidebar); }
 .model-picker__badge { font-size: 10px; background: var(--status-error); color: #fff; border-radius: 4px; padding: 1px 4px; }
@@ -270,6 +287,12 @@ button { font-family: inherit; }
 .model-picker__cost { color: var(--text-secondary); font-size: 12px; }
 .model-picker__check { color: var(--status-success); font-size: 14px; display: flex; }
 .model-picker__max-mode { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; font-size: 13px; }
+.model-picker__max-mode-label { display: flex; align-items: center; gap: 6px; }
+.model-picker__provider-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.model-picker__provider-dot--hy { background: #2f6feb; }
+.model-picker__provider-dot--glm { background: #1a1a1a; }
+.model-picker__provider-dot--minimax { background: #ef5b3c; }
+.model-picker__provider-dot--kimi { background: #6c5ce7; }
 .permission-toggle__dropdown p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
 
 /* Pill-shaped toggle switch (Max 模式, 允许完全访问) instead of a bare native checkbox —
@@ -318,9 +341,8 @@ button { font-family: inherit; }
 
 .home-screen { padding: 48px; max-width: 720px; }
 .home-screen__hero { margin-bottom: 28px; }
-.home-screen h1 { font-size: 44px; font-weight: 700; line-height: 1.15; margin: 0; }
-.home-screen__tagline { font-size: 40px; font-weight: 700; line-height: 1.15; color: var(--text-primary); margin: 0; }
-.home-screen [role='tablist'] { display: flex; gap: 8px; margin-bottom: 24px; }
+.home-screen h1 { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0; }
+.home-screen [role='tablist'] { display: flex; gap: 8px; margin: 24px 0; }
 .home-screen [role='tab'] {
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
@@ -332,11 +354,20 @@ button { font-family: inherit; }
 }
 .home-screen [role='tab'][aria-selected='true'] { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); }
 
-.home-screen__pills { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+/* Sits between the category tabs and the composer, scrollable rather than wrapping — matches
+ * the real app's layout (pills row precedes the composer, not the other way around). */
+.home-screen__pills {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  align-items: center;
+}
 .home-screen__pill {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
   border-radius: 999px;
@@ -344,8 +375,18 @@ button { font-family: inherit; }
   font-size: 13px;
   color: var(--text-primary);
   cursor: pointer;
+  white-space: nowrap;
 }
 .home-screen__pill:hover { background: var(--bg-sidebar); }
+.home-screen__pills-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+}
 
 /* ---------- Task conversation view ---------- */
 

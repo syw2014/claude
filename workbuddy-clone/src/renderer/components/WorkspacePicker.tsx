@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AddIcon, FolderIcon, SearchIcon } from './icons'
 
 interface WorkspacePickerProps {
   value: string | null
@@ -18,11 +19,14 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
       </button>
       {open && (
         <div className="workspace-picker__dropdown">
-          <input
-            placeholder="搜索工作空间"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="workspace-picker__search">
+            <SearchIcon />
+            <input
+              placeholder="搜索工作空间"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
           {filtered.length === 0 ? (
             <div className="workspace-picker__empty">未找到工作空间</div>
           ) : (
@@ -32,7 +36,9 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
               </button>
             ))
           )}
-          <button type="button" onClick={() => onChange('__new__')}>新建工作空间</button>
+          <button type="button" onClick={() => onChange('__new__')}>
+            <AddIcon /> 新建工作空间
+          </button>
           <button
             type="button"
             onClick={async () => {
@@ -40,7 +46,7 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
               if (folder) { onChange(folder); setOpen(false) }
             }}
           >
-            打开本地文件夹
+            <FolderIcon /> 打开本地文件夹
           </button>
         </div>
       )}
