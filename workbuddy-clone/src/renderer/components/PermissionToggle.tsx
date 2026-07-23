@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useClickOutside } from '../hooks/useClickOutside'
 import { ChevronDownIcon } from './icons'
 
 interface PermissionToggleProps {
@@ -8,9 +9,11 @@ interface PermissionToggleProps {
 
 export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
   const [open, setOpen] = useState(false)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  useClickOutside(wrapperRef, () => setOpen(false), open)
 
   return (
-    <div className="permission-toggle">
+    <div className="permission-toggle" ref={wrapperRef}>
       <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
         <span className="picker-toggle__label">{value === 'sandboxed' ? '默认权限' : '完全访问'}</span>
         <ChevronDownIcon className="picker-toggle__chevron" />

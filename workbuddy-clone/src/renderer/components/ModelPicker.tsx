@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useClickOutside } from '../hooks/useClickOutside'
 import { AddIcon, CheckIcon, ChevronDownIcon, MaxModeIcon } from './icons'
 
 // The real app anchors this popover with floating-ui-react, which auto-flips to open downward
@@ -34,6 +35,8 @@ export function ModelPicker({ value, onChange }: ModelPickerProps) {
   const [openDown, setOpenDown] = useState(false)
   const [maxMode, setMaxMode] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  useClickOutside(wrapperRef, () => setOpen(false), open)
 
   function toggleOpen() {
     if (!open && triggerRef.current) {
@@ -44,7 +47,7 @@ export function ModelPicker({ value, onChange }: ModelPickerProps) {
   }
 
   return (
-    <div className="model-picker">
+    <div className="model-picker" ref={wrapperRef}>
       <button type="button" ref={triggerRef} className="picker-toggle" onClick={toggleOpen}>
         <span className="picker-toggle__label">{value}</span>
         <ChevronDownIcon className="picker-toggle__chevron" />

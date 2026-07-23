@@ -45,7 +45,221 @@
   --radius-2xl: 16px;
   --radius-full: 9999px;
 
-  --shadow-popover: 0 4px 12px -4px rgba(0, 0, 0, 0.08), 0 3px 6px -8px rgba(0, 0, 0, 0.08);
+  --shadow-popover: 0 4px 12px -4px rgba(0, 0, 0, 0.04), 0 3px 6px -8px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- WorkBuddy token bridge ----------
+ * Real WorkBuddy component CSS (under 2026-07-23/wb-reference/renderer/assets/, extracted from
+ * app.asar) is written against wb- and cb- prefixed custom properties, not the token names above.
+ * cb- is cb-chat-ui's own namespace (message-timeline, tool-renderer, model-select, mention
+ * panel, ...), bridged to wb- by WorkBuddy's own cb-bridge.css, which we mirror here. Without
+ * this block, pasting a reference rule in as-is silently falls through to that file's dark-mode
+ * fallback chain (e.g. var(--cb-sidebar-background, var(--wb-bg-primary, #1e1e1e))) and renders
+ * wrong on our light-only shell.
+ *
+ * Light-mode values only (copied verbatim from cb-bridge.css's root block, not its
+ * data-theme=dark one — this app has no dark mode yet). Kept as a second :root block, purely
+ * additive: nothing above is renamed or rewired to point through this layer.
+ */
+:root {
+  /* -- wb palette (light) -- */
+  --wb-palette-black-10: rgba(0, 0, 0, 0.1);
+  --wb-palette-black-20: rgba(0, 0, 0, 0.2);
+  --wb-palette-black-30: rgba(0, 0, 0, 0.3);
+  --wb-palette-black-40: rgba(0, 0, 0, 0.4);
+  --wb-palette-black-50: rgba(0, 0, 0, 0.5);
+  --wb-palette-black-60: rgba(0, 0, 0, 0.6);
+  --wb-palette-black-70: rgba(0, 0, 0, 0.7);
+  --wb-palette-black-75: rgba(0, 0, 0, 0.75);
+  --wb-palette-black-90: rgba(0, 0, 0, 0.9);
+  --wb-palette-black-100: #000000;
+  --wb-palette-white-10: rgba(255, 255, 255, 0.1);
+  --wb-palette-white-20: rgba(255, 255, 255, 0.2);
+  --wb-palette-white-40: rgba(255, 255, 255, 0.4);
+  --wb-palette-white-50: rgba(255, 255, 255, 0.5);
+  --wb-palette-white-60: rgba(255, 255, 255, 0.6);
+  --wb-palette-white-70: rgba(255, 255, 255, 0.7);
+  --wb-palette-white-100: #ffffff;
+  --wb-palette-brand-1: #dff7f2;
+  --wb-palette-brand-3: #9fe8d9;
+  --wb-palette-brand-5: #60d9c0;
+  --wb-palette-brand-7: #40d1b3;
+  --wb-palette-brand-8: #00c29a;
+  --wb-palette-brand-9: #009273;
+  --wb-palette-gray-1: #fafafa;
+  --wb-palette-gray-2: #f7f7f7;
+  --wb-palette-gray-3: #f2f2f2;
+  --wb-palette-gray-4: #ebebeb;
+  --wb-palette-gray-5: #e6e6e6;
+  --wb-palette-green-1: #e7f8f0;
+  --wb-palette-green-3: #a3e7c2;
+  --wb-palette-green-8: #0cbf5b;
+  --wb-palette-orange-1: #ffeddf;
+  --wb-palette-orange-7: #ff8420;
+  --wb-palette-orange-8: #ff7800;
+  --wb-palette-red-3: #f5b9b9;
+  --wb-palette-red-7: #e85c5c;
+  --wb-palette-red-8: #f64041;
+  --wb-palette-red-9: #b42c3f;
+
+  /* -- wb semantic (bg/text/border/status/icon) -- */
+  --wb-color-bg-primary-default: var(--wb-palette-gray-3);
+  --wb-color-bg-primary-hover: var(--wb-palette-gray-4);
+  --wb-color-bg-primary-active: var(--wb-palette-gray-5);
+  --wb-color-bg-secondary-default: var(--wb-palette-white-100);
+  --wb-color-bg-secondary-hover-active: var(--wb-palette-gray-2);
+  --wb-color-border-primary: var(--wb-palette-gray-5);
+  --wb-color-border-secondary: var(--wb-palette-gray-4);
+  --wb-color-border-tertiary: var(--wb-palette-gray-3);
+  --wb-color-border-focus: var(--wb-palette-black-75);
+  --wb-color-mask-color: var(--wb-palette-black-60);
+  --wb-color-text-primary: var(--wb-palette-black-90);
+  --wb-color-text-secondary: var(--wb-palette-black-70);
+  --wb-color-text-tertiary: var(--wb-palette-black-50);
+  --wb-color-text-disabled: var(--wb-palette-black-30);
+  --wb-color-text-solid: var(--wb-palette-black-100);
+  --wb-color-text-brand-default: var(--wb-palette-brand-8);
+  --wb-color-text-brand-hover: var(--wb-palette-brand-7);
+  --wb-color-text-error-default: var(--wb-palette-red-8);
+  --wb-color-text-error-hover: var(--wb-palette-red-7);
+  --wb-color-text-error-active: var(--wb-palette-red-9);
+  --wb-color-text-success-default: var(--wb-palette-green-8);
+  --wb-color-text-warning-default: var(--wb-palette-orange-8);
+  --wb-brand-primary: var(--wb-palette-brand-8);
+  --wb-text-strong: var(--wb-color-text-primary);
+  --wb-text-medium: var(--wb-color-text-secondary);
+  --wb-text-weak: var(--wb-color-text-tertiary);
+  --wb-text-disable: var(--wb-color-text-disabled);
+  --wb-text-white: var(--wb-palette-white-100);
+  --wb-text-muted: var(--wb-color-text-disabled);
+  --wb-text-link: var(--wb-palette-brand-8);
+  --wb-text-on-primary: var(--wb-palette-white-100);
+  --wb-bg-primary: var(--wb-palette-white-100);
+  --wb-bg-secondary: var(--wb-color-bg-secondary-hover-active);
+  --wb-bg-tertiary: var(--wb-color-bg-primary-hover);
+  --wb-bg-hover: color-mix(in srgb, var(--wb-palette-black-100) 5%, transparent);
+  --wb-bg-hover-light: var(--wb-palette-gray-3);
+  --wb-bg-active: color-mix(in srgb, var(--wb-palette-black-100) 8%, transparent);
+  --wb-bg-overlay: var(--wb-palette-black-40);
+  --wb-bg-card-strong: #f5f5f5;
+  --wb-border-default: color-mix(in srgb, var(--wb-palette-black-100) 8%, transparent);
+  --wb-border-weak: color-mix(in srgb, var(--wb-palette-black-100) 4%, transparent);
+  --wb-border-subtle: var(--wb-palette-gray-3);
+  --wb-border-strong: var(--wb-color-border-primary);
+  --wb-border-focus: var(--wb-color-border-focus);
+  --wb-icon-primary: var(--wb-palette-black-90);
+  --wb-icon-secondary: var(--wb-palette-black-70);
+  --wb-icon-tertiary: var(--wb-palette-black-50);
+  --wb-icon-muted: var(--wb-palette-black-30);
+  --wb-status-success: var(--wb-palette-green-8);
+  --wb-status-warning: var(--wb-palette-orange-8);
+  --wb-status-error: var(--wb-palette-red-8);
+  --wb-status-info: var(--wb-palette-brand-8);
+  --wb-sidebar-bg: var(--wb-color-bg-primary-default);
+  --wb-sidebar-border: var(--wb-color-bg-primary-hover);
+  --wb-scrollbar-thumb: var(--wb-palette-black-20);
+  --wb-scrollbar-thumb-hover: var(--wb-palette-black-30);
+
+  /* -- wb component (buttons/badges/checkbox — used across picker/dialog chunks) -- */
+  --wb-button-primary-bg: var(--wb-palette-black-90);
+  --wb-button-primary-bg-hover: color-mix(in srgb, var(--wb-palette-black-100) 96%, transparent);
+  --wb-button-primary-fg: var(--wb-palette-white-100);
+  --wb-button-secondary-bg: var(--wb-palette-white-100);
+  --wb-button-secondary-bg-hover: color-mix(in srgb, var(--wb-palette-black-100) 4%, transparent);
+  --wb-button-secondary-fg: color-mix(in srgb, var(--wb-palette-black-100) 96%, transparent);
+  --wb-button-secondary-border: color-mix(in srgb, var(--wb-palette-black-100) 12%, transparent);
+  --wb-button-grey-bg: color-mix(in srgb, var(--wb-palette-black-100) 4%, transparent);
+  --wb-button-grey-bg-hover: color-mix(in srgb, var(--wb-palette-black-100) 8%, transparent);
+  --wb-button-ghost-bg-hover: color-mix(in srgb, var(--wb-palette-black-100) 5%, transparent);
+  --wb-badge-warning-bg: var(--wb-palette-orange-1);
+  --wb-badge-warning-fg: var(--wb-color-text-warning-default);
+  --wb-badge-success-bg: var(--wb-palette-green-1);
+  --wb-badge-success-fg: var(--wb-color-text-success-default);
+  --wb-checkbox-border-default: var(--wb-palette-black-20);
+  --wb-checkbox-border-hover: var(--wb-palette-black-50);
+  --wb-checkbox-icon-selected: var(--wb-palette-white-100);
+
+  /* -- wb spacing / radius / typography / shadow / motion / sizes (theme-independent, copied
+     verbatim — our own --radius-* above happen to already equal these 1:1) -- */
+  --wb-spacing-1: 2px;
+  --wb-spacing-2: 4px;
+  --wb-spacing-3: 8px;
+  --wb-spacing-4: 12px;
+  --wb-spacing-5: 16px;
+  --wb-spacing-6: 20px;
+  --wb-spacing-7: 24px;
+  --wb-spacing-8: 32px;
+  --wb-radius-xs: 2px;
+  --wb-radius-sm: 4px;
+  --wb-radius-md: 6px;
+  --wb-radius-lg: 8px;
+  --wb-radius-xl: 12px;
+  --wb-radius-2xl: 16px;
+  --wb-radius-full: 9999px;
+  --wb-font-body-size: 14px;
+  --wb-font-body-line-height: 22px;
+  --wb-font-caption-size: 12px;
+  --wb-font-caption-line-height: 18px;
+  --wb-font-code-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --wb-shadow-sm: 0 1px 2px color-mix(in srgb, var(--wb-palette-black-100) 8%, transparent);
+  --wb-shadow-md: 0 2px 8px color-mix(in srgb, var(--wb-palette-black-100) 12%, transparent);
+  --wb-shadow-popover: var(--shadow-popover);
+  --wb-shadow-input: 0 12px 24px -8px color-mix(in srgb, var(--wb-palette-black-100) 2%, transparent), 0 2px 4px -4px color-mix(in srgb, var(--wb-palette-black-100) 2%, transparent);
+  --wb-motion-duration-fast: 120ms;
+  --wb-motion-duration-base: 200ms;
+  --wb-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --wb-size-control-sm: 24px;
+  --wb-size-control-md: 32px;
+  --wb-size-control-lg: 40px;
+  --wb-icon-size-sm: 12px;
+  --wb-icon-size-md: 16px;
+  --wb-icon-size-lg: 20px;
+
+  /* -- cb-chat-ui bridge (message/tool-call/thinking/model-select/mention-panel chunks all read
+     --cb-*, never --wb-* directly — mirrors cb-bridge.css's own bridge rule) -- */
+  --cb-text-primary: var(--wb-color-text-primary);
+  --cb-text-secondary: var(--wb-color-text-secondary);
+  --cb-text-tertiary: var(--wb-color-text-tertiary);
+  --cb-text-disabled: var(--wb-color-text-disabled);
+  --cb-text-solid: var(--wb-color-text-solid);
+  --cb-text-link: var(--wb-color-text-link-default, #1470b4);
+  --cb-bg-primary-default: var(--wb-color-bg-primary-default);
+  --cb-bg-primary-hover: var(--wb-color-bg-primary-hover);
+  --cb-bg-primary-active: var(--wb-color-bg-primary-active);
+  --cb-dialog-mask: var(--wb-palette-black-60);
+  --cb-panel-bg-primary: var(--wb-bg-primary);
+  --cb-sidebar-bg: var(--wb-sidebar-bg);
+  --cb-sidebar-background: var(--wb-sidebar-bg);
+  --cb-background: var(--wb-bg-primary);
+  --cb-border-color: var(--wb-color-border-secondary);
+  --cb-border-secondary: var(--wb-color-border-secondary);
+  --cb-shadow-popover: var(--wb-shadow-popover);
+  --cb-scrollbar-thumb: var(--wb-scrollbar-thumb);
+  --cb-scrollbar-thumb-hover: var(--wb-scrollbar-thumb-hover);
+  --cb-popover-bg-color: var(--wb-bg-primary);
+  --cb-popover-background: var(--wb-bg-primary);
+  --cb-dropdown-bg-color: var(--wb-bg-primary);
+  --cb-popover-border: var(--wb-color-border-primary);
+  --cb-popover-divider: var(--wb-color-border-tertiary);
+  --cb-dropdown-item-hover-bg-color: var(--wb-color-bg-primary-active);
+  --cb-hover-bg: var(--wb-bg-hover);
+  --cb-icon-button-hover-background: var(--wb-bg-hover);
+  --cb-popover-active-background: var(--wb-color-bg-primary-active);
+  --cb-list-item-active-bg: var(--wb-color-bg-primary-active);
+  --cb-list-item-selected-bg: var(--wb-palette-gray-2);
+  --cb-search-input-bg: var(--wb-palette-gray-2);
+  --cb-main-area-background: var(--wb-bg-primary);
+  --cb-green-color: var(--wb-brand-primary);
+  --cb-switch-active-bg: var(--wb-brand-primary);
+  --cb-switch-bg: var(--wb-palette-gray-5);
+  --cb-switch-thumb-bg: var(--wb-palette-white-100);
+  --cb-success-color: var(--wb-brand-primary);
+  --cb-error-color: var(--wb-color-text-error-default);
+  --cb-toggle-track-off-bg: var(--wb-bg-hover);
+  --cb-text-muted: var(--wb-color-text-disabled);
+  --cb-link-foreground: var(--wb-color-text-link-default, #1470b4);
+  --cb-avatar-fallback-bg: var(--wb-color-border-secondary);
+  --cb-avatar-fallback-fg: var(--wb-color-text-tertiary);
 }
 
 * { box-sizing: border-box; }

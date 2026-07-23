@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useClickOutside } from '../hooks/useClickOutside'
 import { AddIcon, ChevronDownIcon, FolderIcon, SearchIcon } from './icons'
 
 interface WorkspacePickerProps {
@@ -11,9 +12,11 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const filtered = spaces.filter((s) => s.toLowerCase().includes(query.toLowerCase()))
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  useClickOutside(wrapperRef, () => setOpen(false), open)
 
   return (
-    <div className="workspace-picker">
+    <div className="workspace-picker" ref={wrapperRef}>
       <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
         <span className="picker-toggle__label">{value ?? '选择工作空间'}</span>
         <ChevronDownIcon className="picker-toggle__chevron" />
