@@ -273,3 +273,16 @@ export function ChevronRightIcon(props: IconProps) {
     </Svg>
   )
 }
+
+// Trigger-button caret for ModelPicker/WorkspacePicker/PermissionToggle. Previously a raw "⌄"
+// text character appended after the label — that sits on the text baseline and drifts off-center
+// depending on font metrics, which is exactly the "错乱" misalignment flagged after comparing
+// against the real app (its equivalent trigger renders an actual fixed-size SVG chevron inside a
+// flex row, never a Unicode glyph). Fixed size + flex centering keeps it pinned regardless of font.
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </Svg>
+  )
+}

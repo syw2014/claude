@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDownIcon } from './icons'
 
 interface PermissionToggleProps {
   value: 'sandboxed' | 'full_access'
@@ -11,7 +12,8 @@ export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
   return (
     <div className="permission-toggle">
       <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
-        {value === 'sandboxed' ? '默认权限' : '完全访问'} ⌄
+        <span className="picker-toggle__label">{value === 'sandboxed' ? '默认权限' : '完全访问'}</span>
+        <ChevronDownIcon className="picker-toggle__chevron" />
       </button>
       {open && (
         <div className="permission-toggle__dropdown">

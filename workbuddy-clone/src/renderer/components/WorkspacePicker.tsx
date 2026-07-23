@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AddIcon, FolderIcon, SearchIcon } from './icons'
+import { AddIcon, ChevronDownIcon, FolderIcon, SearchIcon } from './icons'
 
 interface WorkspacePickerProps {
   value: string | null
@@ -15,7 +15,8 @@ export function WorkspacePicker({ value, spaces, onChange }: WorkspacePickerProp
   return (
     <div className="workspace-picker">
       <button type="button" className="picker-toggle" onClick={() => setOpen((v) => !v)}>
-        {value ?? '选择工作空间'} ⌄
+        <span className="picker-toggle__label">{value ?? '选择工作空间'}</span>
+        <ChevronDownIcon className="picker-toggle__chevron" />
       </button>
       {open && (
         <div className="workspace-picker__dropdown">

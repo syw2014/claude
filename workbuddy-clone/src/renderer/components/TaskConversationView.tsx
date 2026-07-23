@@ -70,7 +70,7 @@ export function TaskConversationView() {
           )
         )}
       </div>
-      <Composer spaces={[]} disabled={running} onSubmit={sendFollowUp} />
+      <Composer spaces={[]} disabled={running} onSubmit={sendFollowUp} variant="task" />
       <p className="task-conversation-view__disclaimer">内容由 AI 生成，请核实重要信息</p>
     </div>
   )

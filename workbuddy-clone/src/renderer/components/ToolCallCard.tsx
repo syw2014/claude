@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDownIcon, SearchIcon } from './icons'
 
 interface ToolCallCardProps {
   label: string
@@ -10,7 +11,9 @@ export function ToolCallCard({ label, args }: ToolCallCardProps) {
   return (
     <div className="tool-call-card">
       <button type="button" onClick={() => setOpen((v) => !v)}>
-        <span>🔍</span> {label} <span>{open ? '⌃' : '⌄'}</span>
+        <SearchIcon className="tool-call-card__icon" />
+        <span>{label}</span>
+        <ChevronDownIcon className={`tool-call-card__chevron${open ? ' tool-call-card__chevron--open' : ''}`} />
       </button>
       {open && <pre className="tool-call-card__args">{JSON.stringify(args, null, 2)}</pre>}
     </div>

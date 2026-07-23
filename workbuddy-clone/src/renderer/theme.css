@@ -1,21 +1,51 @@
 /* src/renderer/theme.css
  *
- * Color tokens sampled visually from WorkBuddy reference screenshots
- * (2026-07-22/research/screenshots/*.png). This is a v1 prototype: the
- * palette below reuses WorkBuddy's own look as a placeholder — close visual
- * approximation, not pixel-perfect extraction. A custom-theme pass is out
- * of scope for this task.
+ * Design tokens read from WorkBuddy's own compiled design-token CSS (`build-tokens.ts` output
+ * inside app.asar's cb-bridge chunk — semantic aliases like --wb-bg-primary/--wb-text-secondary
+ * resolving down to an explicit --wb-palette-* scale) plus pixel samples taken directly from the
+ * reference screenshots (2026-07-22/research/screenshots/*.png), not eyeballed off a rendered
+ * screenshot. Values below are OUR OWN token names carrying those real numbers — this file does
+ * not import or reproduce WorkBuddy's actual CSS/JS.
  */
 :root {
-  --bg-sidebar: #f6f6f7;
+  /* WorkBuddy uses three distinct near-white tones, not one flat background: the outer shell
+   * (behind the sidebar) is slightly darker than the main content canvas, and floating cards
+   * (pickers, message bubbles) sit one step darker again. Confirmed by sampling pixels from the
+   * reference screenshots — (--bg-page, --bg-sidebar) previously collapsed to a single
+   * --bg-sidebar/--bg-main pair that read flatter/whiter than the real app. */
+  --bg-page: #fafafa;
+  --bg-sidebar: #f2f2f2;
   --bg-main: #ffffff;
-  --text-primary: #1a1a1a;
-  --text-secondary: #8f8f94;
+  --bg-card: #f5f5f5;
+  --bg-message: #ebebeb;
+  --bg-hover: rgba(0, 0, 0, 0.05);
+
+  /* Real text tokens are alpha-black over the surface (--wb-color-text-primary/-secondary),
+   * not flat grays — rgba lets contrast track whatever surface it's drawn on, same as the
+   * source. text-secondary in particular used to be #8f8f94, a much lighter gray than the
+   * real 70%-black; every label/timestamp/placeholder built on it read washed out. */
+  --text-primary: rgba(0, 0, 0, 0.9);
+  --text-secondary: rgba(0, 0, 0, 0.7);
+  --text-tertiary: rgba(0, 0, 0, 0.5);
+
   --accent-bg: #1a1a1a;
   --accent-text: #ffffff;
-  --border-subtle: #e6e6e8;
-  --status-error: #e5484d;
-  --status-success: #30a46c;
+  --brand: #00c29a;
+
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: #e6e6e6;
+
+  --status-error: #f64041;
+  --status-success: #0cbf5b;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-popover: 0 4px 12px -4px rgba(0, 0, 0, 0.08), 0 3px 6px -8px rgba(0, 0, 0, 0.08);
 }
 
 * { box-sizing: border-box; }
@@ -56,12 +86,12 @@ button { font-family: inherit; }
   height: 28px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
   font-size: 15px;
   cursor: pointer;
 }
-.app-topbar__icon-btn:hover { background: var(--border-subtle); }
+.app-topbar__icon-btn:hover { background: var(--bg-hover); }
 
 .app-shell__row { flex: 1; display: flex; min-height: 0; }
 .app-shell__sidebar {
@@ -72,7 +102,9 @@ button { font-family: inherit; }
   flex-direction: column;
 }
 .app-shell__sidebar-scroll { flex: 1; overflow-y: auto; padding: 8px; }
-.app-shell__content { flex: 1; overflow-y: auto; }
+/* Main content sits on --bg-page (#fafafa), one shade lighter than the sidebar — real app has
+ * no seam between the two panes here, only the sidebar's own border-right. */
+.app-shell__content { flex: 1; overflow-y: auto; background: var(--bg-page); }
 
 .app-shell__profile {
   display: flex;
@@ -118,12 +150,12 @@ button { font-family: inherit; }
   margin-bottom: 1px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   cursor: pointer;
 }
-.nav-sidebar__item:hover { background: var(--border-subtle); }
-.nav-sidebar__item--active { background: var(--border-subtle); font-weight: 600; }
+.nav-sidebar__item:hover { background: var(--bg-hover); }
+.nav-sidebar__item--active { background: var(--bg-hover); font-weight: 600; }
 .nav-sidebar__item--active .nav-sidebar__icon { color: var(--text-primary); }
 
 /* ---------- Task list + spaces tree ---------- */
@@ -144,11 +176,11 @@ button { font-family: inherit; }
   padding: 6px 10px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   cursor: pointer;
 }
-.task-list-sidebar__item:hover { background: var(--border-subtle); }
+.task-list-sidebar__item:hover { background: var(--bg-hover); }
 .task-list-sidebar__time { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
 .task-list-sidebar__more {
   display: block;
@@ -157,12 +189,12 @@ button { font-family: inherit; }
   padding: 6px 10px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 12px;
   color: var(--text-secondary);
   cursor: pointer;
 }
-.task-list-sidebar__more:hover { background: var(--border-subtle); }
+.task-list-sidebar__more:hover { background: var(--bg-hover); }
 
 .spaces-tree button {
   display: block;
@@ -171,18 +203,40 @@ button { font-family: inherit; }
   padding: 6px 10px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   cursor: pointer;
 }
-.spaces-tree button:hover { background: var(--border-subtle); }
+.spaces-tree button:hover { background: var(--bg-hover); }
 .spaces-tree__child { padding: 5px 10px 5px 26px; font-size: 12px; color: var(--text-secondary); }
 
 /* ---------- Composer + its pickers ---------- */
 
+/* Two real variants, not one shared look: the home-screen composer is a flat, borderless,
+ * softly-gradient-filled card sitting flush in the page flow; the in-task composer is a
+ * bordered, drop-shadowed card that visually floats above the scrolled conversation (real
+ * WorkBuddy's own CSS comment on `.project-detail-view__chat-input--task` literally says
+ * "输入框-new" / "input card sits ON TOP of queue overlap zone", with position:relative;
+ * z-index:2; border 1px solid + shadow). Reusing the home look for both (the original approach)
+ * is why the task-view composer read flatter/smaller than the reference. */
 .composer-wrapper { margin: 12px; }
-.composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; }
-.composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; min-height: 60px; font-family: inherit; }
+.composer-wrapper--task { margin: 0 12px 12px; }
+
+.composer {
+  border-radius: 18px;
+  padding: 12px;
+  background: linear-gradient(180deg, #f0f0f0 0%, #f5f5f5 100%);
+}
+.composer-wrapper--task .composer {
+  border-radius: 24px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-popover);
+}
+/* height is driven by Composer's own resize-to-scrollHeight logic (JS inline style, bounded to
+ * WorkBuddy's real MIN/MAX_INPUT_HEIGHT of 50/310px) — min-height here is only the pre-JS/first-
+ * paint fallback so the box isn't 0-height before the first keystroke. */
+.composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; min-height: 50px; overflow-y: auto; font-family: inherit; background: transparent; }
 
 /* Inside the composer box: attachment icon (left), model picker + mic + send (right) — matches
  * the real app's layout, which the original single flat .composer__footer row didn't. */
@@ -196,12 +250,12 @@ button { font-family: inherit; }
   height: 30px;
   border: none;
   background: none;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   font-size: 16px;
   color: var(--text-secondary);
   cursor: pointer;
 }
-.composer__icon-btn:hover { background: var(--bg-sidebar); }
+.composer__icon-btn:hover { background: var(--bg-hover); }
 .composer__send {
   display: flex;
   align-items: center;
@@ -220,16 +274,29 @@ button { font-family: inherit; }
 /* Below the composer box, not inside it — matches the real app's layout. */
 .composer__footer-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 
+/* Real trigger button (.trigger in WorkBuddy's model-select CSS module): flex row, 32px tall,
+ * 8px radius — not the 999px full pill this used to be. The label+chevron used to be one
+ * text node ("{value} ⌄"), which put the raw "⌄" glyph on the text baseline instead of centered
+ * — the real trigger renders label and chevron as separate flex children (align-items: center),
+ * so the fixed-size icon can't drift regardless of font metrics. That was the reported
+ * "选择表示 ^ 所在位置错乱" misalignment. Fill color matches --wb-bg-card-strong (#F5F5F5, the
+ * same token the real app uses for its own trigger/chip surfaces). */
 .picker-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
   border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  border-radius: 999px;
-  padding: 6px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 0 12px;
   font-size: 13px;
   cursor: pointer;
   color: var(--text-primary);
 }
-.picker-toggle:hover { background: var(--bg-sidebar); }
+.picker-toggle:hover { background: var(--border-strong); }
+.picker-toggle__label { white-space: nowrap; }
+.picker-toggle__chevron { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-secondary); }
 
 .model-picker, .workspace-picker, .permission-toggle { position: relative; display: inline-block; }
 .model-picker__dropdown,
@@ -239,20 +306,43 @@ button { font-family: inherit; }
   bottom: calc(100% + 6px);
   left: 0;
   background: var(--bg-main);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 16px;
   padding: 8px;
   min-width: 220px;
   max-height: 60vh;
   overflow-y: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-popover);
   z-index: 10;
 }
 /* ModelPicker's trigger sits at the far right of .composer__toolbar (near the window's own
  * right edge), so a dropdown anchored to its own left:0 overflows past the viewport — found via
  * a Playwright screenshot after the visual-fidelity pass (the Max-mode switch was rendering
- * entirely off-screen). Grow leftward from the trigger's right edge instead. */
-.model-picker__dropdown { left: auto; right: 0; }
+ * entirely off-screen). Grow leftward from the trigger's right edge instead.
+ *
+ * Fixed 280px width, taller cap, and a flex column with its own inner scroll region — WorkBuddy's
+ * own model-select-content CSS module (.popover/.modelListContainer): width:280px, overflow:
+ * hidden on the popover itself (so the Max-mode row and footer button stay pinned, unscrolled),
+ * with only the model list (.model-picker__list here) getting max-height + overflow-y: auto. */
+/* A nested flex:1 1 auto scroll region (list scrolls, Max-mode/footer stay pinned, matching the
+ * real app) turned out to size unpredictably inside this absolutely-positioned auto-height
+ * popover — Chromium doesn't reliably resolve flex-grow when the flex container's own height is
+ * itself shrink-to-fit, so the dropdown rendered taller than its max-height and got pushed off
+ * the top of the window. One scroll region on the whole popover is simpler and doesn't hit that
+ * edge case; losing the pinned-header/footer behavior is a minor, worthwhile trade for it
+ * actually staying on screen. */
+.model-picker__dropdown {
+  left: auto;
+  right: 0;
+  width: 280px;
+  max-height: 368px;
+  overflow-y: auto;
+}
+/* Set by ModelPicker when there isn't DROPDOWN_MAX_HEIGHT + gap of room above the trigger
+ * (measured via getBoundingClientRect on open) — flips the popover to open downward instead of
+ * rendering above the window's top edge. Real WorkBuddy gets this for free from floating-ui. */
+.model-picker__dropdown--down { bottom: auto; top: calc(100% + 6px); }
+.model-picker__list { display: flex; flex-direction: column; gap: 2px; }
 .model-picker__option,
 .workspace-picker__dropdown button,
 .workspace-picker__dropdown input {
@@ -264,16 +354,18 @@ button { font-family: inherit; }
   padding: 6px 8px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   cursor: pointer;
 }
+.model-picker__option { height: 32px; flex-shrink: 0; border-radius: var(--radius-lg); }
+.model-picker__option-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-picker__search {
   display: flex;
   align-items: center;
   gap: 6px;
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 0 8px;
   margin-bottom: 4px;
   color: var(--text-secondary);
@@ -281,19 +373,68 @@ button { font-family: inherit; }
 .workspace-picker__search input { border: none; cursor: text; margin-bottom: 0; padding: 6px 0; flex: 1; }
 .workspace-picker__search input:focus { outline: none; }
 .model-picker__option:hover,
-.workspace-picker__dropdown button:hover { background: var(--bg-sidebar); }
-.model-picker__badge { font-size: 10px; background: var(--status-error); color: #fff; border-radius: 4px; padding: 1px 4px; }
-.model-picker__trailing { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.model-picker__cost { color: var(--text-secondary); font-size: 12px; }
-.model-picker__check { color: var(--status-success); font-size: 14px; display: flex; }
-.model-picker__max-mode { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; font-size: 13px; }
-.model-picker__max-mode-label { display: flex; align-items: center; gap: 6px; }
+.workspace-picker__dropdown button:hover { background: var(--bg-hover); }
+.model-picker__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  background: var(--status-error);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.model-picker__trailing { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.model-picker__cost { color: var(--text-secondary); font-size: 11px; line-height: 14px; min-width: 5ch; text-align: right; white-space: nowrap; }
+.model-picker__check { color: #00b96b; font-size: 14px; display: flex; }
+/* Divider under the Max-mode row (real .autoModeSection.lastSection: padding-bottom + a hairline
+ * border) instead of just floating the option list directly beneath the toggle. */
+.model-picker__max-mode {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 13px;
+}
+.model-picker__max-mode-label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .model-picker__provider-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .model-picker__provider-dot--hy { background: #2f6feb; }
 .model-picker__provider-dot--glm { background: #1a1a1a; }
 .model-picker__provider-dot--minimax { background: #ef5b3c; }
 .model-picker__provider-dot--kimi { background: #6c5ce7; }
 .permission-toggle__dropdown p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+
+/* Flat icon+label row with a top divider, not a bordered <button> — real WorkBuddy CSS
+ * (.footerActionSection / .footerActionItem) never puts a border/background box around this at
+ * rest, only a hairline divider above the whole footer section. */
+.model-picker__footer { flex-shrink: 0; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--border-strong); }
+.model-picker__custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+.model-picker__custom:hover { background: var(--bg-hover); }
+.model-picker__custom-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-secondary); }
 
 /* Pill-shaped toggle switch (Max 模式, 允许完全访问) instead of a bare native checkbox —
  * ::before on a checkbox works fine in Chromium/Electron once appearance is reset to none. */
@@ -303,8 +444,8 @@ button { font-family: inherit; }
   position: relative;
   width: 34px;
   height: 20px;
-  border-radius: 999px;
-  background: var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
   cursor: pointer;
   outline: none;
   flex-shrink: 0;
@@ -327,26 +468,32 @@ button { font-family: inherit; }
 
 .trigger-popover {
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-xl);
   background: var(--bg-main);
   padding: 4px;
   margin-bottom: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-popover);
 }
-.trigger-popover__item { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; background: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
-.trigger-popover__item:hover { background: var(--bg-sidebar); }
+.trigger-popover__item { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; background: none; border-radius: var(--radius-md); font-size: 13px; cursor: pointer; }
+.trigger-popover__item:hover { background: var(--bg-hover); }
 .trigger-popover__empty { padding: 6px 10px; color: var(--text-secondary); font-size: 13px; }
 
 /* ---------- Home screen ---------- */
 
-.home-screen { padding: 48px; max-width: 720px; }
+/* margin: 0 auto centers the 720px column in whatever's left of the window after the sidebar —
+ * without it the column just hugs the sidebar's edge, leaving all the leftover width stranded on
+ * the right on any window wider than sidebar + 720 + padding. Real app centers this column. */
+/* Real WorkBuddy's own .wb-home-page: max-width:800px, padding:32px 24px 48px, margin:0 auto —
+ * the previous 720px/uniform-48px values were a guess and made the whole column (composer
+ * included) read noticeably narrower/smaller than the reference. */
+.home-screen { padding: 32px 24px 48px; max-width: 800px; margin: 0 auto; }
 .home-screen__hero { margin-bottom: 28px; }
 .home-screen h1 { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0; }
 .home-screen [role='tablist'] { display: flex; gap: 8px; margin: 24px 0; }
 .home-screen [role='tab'] {
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: 8px 18px;
   cursor: pointer;
   font-size: 13px;
@@ -356,11 +503,14 @@ button { font-family: inherit; }
 
 /* Sits between the category tabs and the composer, scrollable rather than wrapping — matches
  * the real app's layout (pills row precedes the composer, not the other way around). */
+/* Real .wb-home-composer__chips wraps (flex-wrap: wrap), it does not horizontally scroll — the
+ * previous overflow-x:auto rendered a visible scrollbar track under the row on any platform/
+ * setting that doesn't auto-hide it, which is the "看起来很丑…没有下划线" complaint. */
 .home-screen__pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
-  overflow-x: auto;
   align-items: center;
 }
 .home-screen__pill {
@@ -370,14 +520,14 @@ button { font-family: inherit; }
   flex-shrink: 0;
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: 8px 16px;
   font-size: 13px;
   color: var(--text-primary);
   cursor: pointer;
   white-space: nowrap;
 }
-.home-screen__pill:hover { background: var(--bg-sidebar); }
+.home-screen__pill:hover { background: var(--bg-hover); }
 .home-screen__pills-more {
   display: flex;
   align-items: center;
@@ -402,36 +552,57 @@ button { font-family: inherit; }
   height: 28px;
   border: none;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 15px;
   color: var(--text-secondary);
   cursor: pointer;
 }
-.task-conversation-view__header-icons button:hover { background: var(--bg-sidebar); }
-.task-conversation-view__thread { flex: 1; overflow-y: auto; }
-.task-conversation-view__disclaimer { text-align: center; color: var(--text-secondary); font-size: 12px; padding: 8px; margin: 0; }
+.task-conversation-view__header-icons button:hover { background: var(--bg-hover); }
+/* flex column so .user-message's align-self:flex-end actually does something — its parent was
+ * a plain block container, which silently no-ops align-self, leaving the bubble stretched to its
+ * full max-width instead of shrink-wrapped and right-aligned like the real app's chat bubbles. */
+.task-conversation-view__thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.task-conversation-view__disclaimer { text-align: center; color: var(--text-tertiary); font-size: 12px; padding: 8px; margin: 0; }
 
 .assistant-turn { padding: 16px 24px; }
 .assistant-turn__avatar { font-weight: 600; margin-bottom: 4px; font-size: 13px; }
 .assistant-turn__status { color: var(--text-secondary); font-size: 13px; margin-bottom: 12px; }
 
+/* Flat rows, not bordered/filled card-buttons — the reference screenshot's "深度思考" and tool-call
+ * rows render as plain icon+text (secondary-gray, no background/border chrome at all); the
+ * original bordered-pill-button treatment for these was never checked against a real
+ * conversation-view screenshot, only against the composer. */
 .thinking-block, .tool-call-card { margin-bottom: 8px; }
 .thinking-block > button, .tool-call-card > button {
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-sidebar);
-  border-radius: 8px;
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  padding: 2px 0;
   font-size: 13px;
   cursor: pointer;
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
-.thinking-block__text { padding: 8px 12px; color: var(--text-secondary); font-size: 13px; }
-.tool-call-card__args { padding: 8px 12px; background: var(--bg-sidebar); border-radius: 8px; font-size: 12px; overflow-x: auto; }
+.thinking-block > button:hover, .tool-call-card > button:hover { color: var(--text-primary); }
+.thinking-block__chevron, .tool-call-card__chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.thinking-block__chevron--open, .tool-call-card__chevron--open { transform: rotate(180deg); }
+.tool-call-card__icon { width: 14px; height: 14px; flex-shrink: 0; display: flex; }
+.thinking-block__text { padding: 4px 0 0 18px; color: var(--text-secondary); font-size: 13px; }
+.tool-call-card__args { margin: 4px 0 0 18px; padding: 8px 12px; background: var(--bg-card); border-radius: var(--radius-lg); font-size: 12px; overflow-x: auto; }
 
+/* Bubble fill matches the real app's user-message background (#EBEBEB, sampled directly from
+ * the reference screenshot) — the previous --bg-sidebar reuse (#f6f6f7) was visibly lighter and
+ * barely distinguishable from the page behind it. */
 .user-message {
   align-self: flex-end;
-  background: var(--bg-sidebar);
-  border-radius: 12px;
+  background: var(--bg-message);
+  border-radius: var(--radius-xl);
   padding: 10px 14px;
   margin: 0 24px 12px;
   font-size: 14px;
