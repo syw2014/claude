@@ -13,7 +13,8 @@ beforeEach(() => {
     activeEvents: [
       { type: 'message:markdown', taskId: 't1', text: '## 已完成\n\n结果如下。' },
       { type: 'task:completed', taskId: 't1' }
-    ]
+    ],
+    activeUserMessages: [{ text: '总结文档', beforeIndex: 0 }]
   })
 })
 
@@ -24,6 +25,16 @@ describe('TaskConversationView', () => {
     // "已完成" also appears in the markdown-rendered h2 below, so use the status
     // element's test id rather than a page-wide text match (see Task 18).
     expect(screen.getByTestId('assistant-status')).toHaveTextContent('已完成')
+  })
+
+  it('renders the user\'s own message in the thread, not just the page heading', () => {
+    // Regression test for a finding from the final whole-branch review: UserMessage was built
+    // and unit-tested in Task 18 but never actually rendered anywhere in the running app — the
+    // initial prompt only ever showed as the <h1>, and follow-up prompts didn't show at all.
+    render(<TaskConversationView />)
+    const messages = screen.getAllByText('总结文档')
+    // One copy in the <h1> page header, one copy in the UserMessage bubble in the thread.
+    expect(messages.length).toBe(2)
   })
 
   it('shows the disclaimer footer and forwards a follow-up submission', async () => {

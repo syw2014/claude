@@ -2,10 +2,22 @@ import { create } from 'zustand'
 import type { TaskRecord } from '../../main/taskStore'
 import type { AgentEvent, TaskCategory } from '../../main/drivers/types'
 
+// A user message isn't part of the AgentEvent protocol (there's no "user:message" event type,
+// and follow-up text is never persisted to TaskStore — only the initial task.title is), so it's
+// tracked here as a renderer-only marker: the text plus how many activeEvents existed when it
+// was sent, which is what lets TaskConversationView interleave it at the right point in the
+// timeline. Found missing entirely by the final whole-branch review: UserMessage was built and
+// unit-tested in Task 18 but never actually rendered anywhere in the running app.
+export interface UserMessageEntry {
+  text: string
+  beforeIndex: number
+}
+
 interface TasksState {
   tasks: TaskRecord[]
   activeTaskId: string | null
   activeEvents: AgentEvent[]
+  activeUserMessages: UserMessageEntry[]
   loadTasks(): Promise<void>
   openTask(id: string): void
   submitNewTask(input: {
@@ -64,6 +76,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
   tasks: [],
   activeTaskId: null,
   activeEvents: [],
+  activeUserMessages: [],
 
   async loadTasks() {
     const tasks = await window.agentBridge.listTasks()
@@ -72,7 +85,16 @@ export const useTasksStore = create<TasksState>((set, get) => ({
 
   openTask(id: string) {
     const record = get().tasks.find((t) => t.id === id)
-    set({ activeTaskId: id, activeEvents: record?.events ?? [] })
+    // Reconstructs the initial user message from task.title, which is always persisted — but a
+    // follow-up sent in a PAST session is not recoverable here, since its text was never stored
+    // anywhere (AgentRuntime.sendFollowUp only persists the driver's scripted reply events, not
+    // the follow-up text itself). Known, documented limitation: cross-session reopen shows the
+    // opening message but not past follow-up prompts; same-session reopen shows everything.
+    set({
+      activeTaskId: id,
+      activeEvents: record?.events ?? [],
+      activeUserMessages: record ? [{ text: record.title, beforeIndex: 0 }] : []
+    })
     subscribeTo(id, set)
   },
 
@@ -82,13 +104,21 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     // startTask(), before this createTask() invoke even resolves, so it's already present on
     // the returned record by the time we get here — discarding it here would silently drop
     // every task's first event (see Task 7's subscribe() replay fix for the mirror-image bug).
-    set((state) => ({ tasks: [record, ...state.tasks], activeTaskId: record.id, activeEvents: record.events }))
+    set((state) => ({
+      tasks: [record, ...state.tasks],
+      activeTaskId: record.id,
+      activeEvents: record.events,
+      activeUserMessages: [{ text: input.title, beforeIndex: 0 }]
+    }))
     subscribeTo(record.id, set)
   },
 
   async sendFollowUp(message: string) {
     const taskId = get().activeTaskId
     if (!taskId) return
+    set((state) => ({
+      activeUserMessages: [...state.activeUserMessages, { text: message, beforeIndex: state.activeEvents.length }]
+    }))
     await window.agentBridge.sendFollowUp(taskId, message)
   }
 }))

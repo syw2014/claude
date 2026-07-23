@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useTasksStore } from '../../src/renderer/store/tasksStore'
 
 beforeEach(() => {
-  useTasksStore.setState({ tasks: [], activeTaskId: null, activeEvents: [] })
+  useTasksStore.setState({ tasks: [], activeTaskId: null, activeEvents: [], activeUserMessages: [] })
   ;(globalThis as any).window = { agentBridge: undefined }
 })
 

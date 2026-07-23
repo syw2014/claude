@@ -13,7 +13,7 @@ beforeEach(() => {
     onEvent: vi.fn(() => () => {}),
     pickLocalFolder: vi.fn()
   } as any
-  useTasksStore.setState({ tasks: [], activeTaskId: null, activeEvents: [] })
+  useTasksStore.setState({ tasks: [], activeTaskId: null, activeEvents: [], activeUserMessages: [] })
 })
 
 describe('App', () => {

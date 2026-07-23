@@ -9,19 +9,23 @@ interface AssistantTurnProps {
 }
 
 export function AssistantTurn({ events, running }: AssistantTurnProps) {
-  const thinking = events.filter((e) => e.type === 'step:thinking') as Extract<AgentEvent, { type: 'step:thinking' }>[]
-  const toolCalls = events.filter((e) => e.type === 'step:tool_call') as Extract<AgentEvent, { type: 'step:tool_call' }>[]
-  const markdown = events.filter((e) => e.type === 'message:markdown') as Extract<AgentEvent, { type: 'message:markdown' }>[]
-
   return (
     <div className="assistant-turn">
       <div className="assistant-turn__avatar">WorkBuddy</div>
       <div className="assistant-turn__status" data-testid="assistant-status">{running ? '思考中...' : '已完成'}</div>
-      {thinking.map((t, i) => <ThinkingBlock key={i} text={t.text} />)}
-      {toolCalls.map((t, i) => <ToolCallCard key={i} label={t.label} args={t.args} />)}
-      {markdown.map((m, i) => (
-        <ReactMarkdown key={i}>{m.text}</ReactMarkdown>
-      ))}
+      {/* Single chronological pass, not three type-grouped .filter() passes — grouping by type
+          put every thinking block first, then every tool call, then every markdown answer,
+          regardless of when they actually happened. That looked fine with one of each event
+          (this component's own fixture never exposed it), but a real multi-turn conversation
+          rendered a follow-up's thinking ABOVE the original answer. Found by the final
+          whole-branch review. `if (event.type === 'x')` narrows the discriminated union
+          directly, so this also drops the `as Extract<...>` casts the grouped version needed. */}
+      {events.map((event, i) => {
+        if (event.type === 'step:thinking') return <ThinkingBlock key={i} text={event.text} />
+        if (event.type === 'step:tool_call') return <ToolCallCard key={i} label={event.label} args={event.args} />
+        if (event.type === 'message:markdown') return <ReactMarkdown key={i}>{event.text}</ReactMarkdown>
+        return null
+      })}
     </div>
   )
 }
