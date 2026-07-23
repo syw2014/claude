@@ -103,7 +103,7 @@ workbuddy-clone/
 
 **Files:**
 - Create: `workbuddy-clone/package.json`
-- Create: `workbuddy-clone/tsconfig.json`, `tsconfig.node.json`
+- Create: `workbuddy-clone/tsconfig.json` (covers `src`, `tests`, and root-level `*.config.ts` files — no separate `tsconfig.node.json`/project-reference split; a single project is enough at this scale, see Task 1 review note)
 - Create: `workbuddy-clone/electron.vite.config.ts`
 - Create: `workbuddy-clone/vitest.main.config.ts`, `workbuddy-clone/vitest.renderer.config.ts`
 - Create: `workbuddy-clone/src/main/index.ts` (minimal window boot, no features yet)
@@ -124,6 +124,7 @@ workbuddy-clone/
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {
+    "postinstall": "find node_modules/electron/dist/Electron.app -exec xattr -d com.apple.quarantine {} \\; 2>/dev/null; true",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
@@ -173,7 +174,7 @@ workbuddy-clone/
     "resolveJsonModule": true,
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "*.config.ts"]
 }
 ```
 
@@ -1064,6 +1065,15 @@ export class AgentRuntime {
   subscribe(taskId: string, cb: Listener): () => void {
     if (!this.listeners.has(taskId)) this.listeners.set(taskId, new Set())
     this.listeners.get(taskId)!.add(cb)
+    // Replay already-stored events directly to this callback (not through emit(), so this
+    // never re-appends to the store or re-notifies other listeners). Necessary because
+    // startTask() emits task:planned synchronously, before the caller has had a chance to
+    // subscribe() — without this replay, every task's very first event would be silently
+    // missed by whichever listener is added right after startTask() returns.
+    const record = this.store.get(taskId)
+    if (record) {
+      for (const event of record.events) cb(event)
+    }
     return () => this.listeners.get(taskId)?.delete(cb)
   }
 }
@@ -1429,7 +1439,11 @@ export const useTasksStore = create<TasksState>((set, get) => ({
 
   async submitNewTask(input) {
     const record = await window.agentBridge.createTask(input)
-    set((state) => ({ tasks: [record, ...state.tasks], activeTaskId: record.id, activeEvents: [] }))
+    // Seed from record.events, not []: AgentRuntime emits task:planned synchronously inside
+    // startTask(), before this createTask() invoke even resolves, so it's already present on
+    // the returned record by the time we get here — discarding it here would silently drop
+    // every task's first event (see Task 7's subscribe() replay fix for the mirror-image bug).
+    set((state) => ({ tasks: [record, ...state.tasks], activeTaskId: record.id, activeEvents: record.events }))
     window.agentBridge.onEvent(record.id, (event) => {
       set((state) => ({ activeEvents: [...state.activeEvents, event] }))
     })
