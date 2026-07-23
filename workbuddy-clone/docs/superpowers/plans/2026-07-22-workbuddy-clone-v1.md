@@ -17,6 +17,13 @@
 - App name/bundle id placeholder: package name `buddy-clone`, product name `BuddyClone`, bundle id `com.example.buddyclone` — spec left this open; rename later is a global find-replace across `package.json` and `electron-builder` config (not yet added in v1, no packaging step in this plan).
 - Color values: extracted from `../../../../2026-07-22/research/screenshots/*.png` during Task 21, not invented earlier.
 
+## Progress
+
+- **Branch:** `feature/workbuddy-clone-v1` (created from `main`, no PR yet).
+- **Task 1: done** (commits `a050673`, `c409b55`, plan-doc fix `5d6c04f`) — scaffold builds, `npm run typecheck` and `npm run build` both clean. **Not yet through the task-reviewer gate** (spec-compliance + code-quality review from `task-reviewer-prompt.md` hasn't run against it yet — do that before treating Task 1 as fully closed).
+- **Tasks 2-22: not started.** Each task's checkboxes below are the source of truth for what's actually been done — check them as you go.
+- This plan is self-contained: any Claude Code session (this one, a different machine, Cursor's Claude Code plugin, etc.) can pick up from here as long as it's working in this same git repo/branch. The one thing that does NOT travel with the repo is `.superpowers/sdd/` (task briefs, reports, review packages, the SDD progress ledger) — it's gitignored scratch, local to whichever checkout produced it. None of it is required to continue; this plan file + `git log` on this branch are enough.
+
 ---
 
 ## File Structure
@@ -107,7 +114,7 @@ workbuddy-clone/
 **Interfaces:**
 - Produces: a running `npm run dev` Electron window; `npm run test:main` and `npm run test:renderer` scripts; nothing else yet — all later tasks build inside this scaffold.
 
-- [ ] **Step 1: Initialize package.json**
+- [x] **Step 1: Initialize package.json**
 
 ```json
 {
@@ -151,7 +158,7 @@ workbuddy-clone/
 }
 ```
 
-- [ ] **Step 2: Add tsconfig.json**
+- [x] **Step 2: Add tsconfig.json**
 
 ```json
 {
@@ -170,7 +177,7 @@ workbuddy-clone/
 }
 ```
 
-- [ ] **Step 3: Add electron.vite.config.ts**
+- [x] **Step 3: Add electron.vite.config.ts**
 
 ```ts
 import { defineConfig } from 'electron-vite'
@@ -187,7 +194,7 @@ export default defineConfig({
 })
 ```
 
-- [ ] **Step 4: Add dual Vitest configs**
+- [x] **Step 4: Add dual Vitest configs**
 
 `vitest.main.config.ts`:
 ```ts
@@ -213,14 +220,14 @@ export default defineConfig({
 })
 ```
 
-- [ ] **Step 5: Add renderer test setup**
+- [x] **Step 5: Add renderer test setup**
 
 `tests/renderer/setup.ts`:
 ```ts
 import '@testing-library/jest-dom/vitest'
 ```
 
-- [ ] **Step 6: Minimal main process boot**
+- [x] **Step 6: Minimal main process boot**
 
 `src/main/index.ts`:
 ```ts
@@ -244,7 +251,7 @@ app.whenReady().then(createWindow)
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 ```
 
-- [ ] **Step 7: Empty preload**
+- [x] **Step 7: Empty preload**
 
 `src/preload/index.ts`:
 ```ts
@@ -252,7 +259,7 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 export {}
 ```
 
-- [ ] **Step 8: Minimal renderer**
+- [x] **Step 8: Minimal renderer**
 
 `src/renderer/index.html`:
 ```html
@@ -282,17 +289,19 @@ export function App() {
 }
 ```
 
-- [ ] **Step 9: Install and verify boot**
+- [x] **Step 9: Install and verify boot** — done, plus fixed a plan bug found here: `tsconfig.json`'s `moduleResolution` must be lowercase `"bundler"`, and `@types/node`/`@types/react`/`@types/react-dom` were missing from devDependencies (both now corrected in this plan and in the committed code, see commits `c409b55`/`5d6c04f`).
 
 Run: `npm install && npm run typecheck && npm run dev`
 Expected: `typecheck` reports zero errors; the Electron window opens titled "BuddyClone" showing the text "BuddyClone", no console errors in the DevTools console.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add package.json tsconfig.json electron.vite.config.ts vitest.main.config.ts vitest.renderer.config.ts src tests
 git commit -m "chore: scaffold electron-vite + react + vitest project"
 ```
+
+**Done — commits `a050673` (scaffold) + `c409b55` (tsconfig/@types fix). `npm run typecheck` and `npm run build` both clean. Not yet through the task-reviewer gate — see progress note below.**
 
 ---
 
