@@ -6,6 +6,7 @@
   "main": "./out/main/index.js",
   "scripts": {
     "postinstall": "find node_modules/electron/dist/Electron.app -exec xattr -d com.apple.quarantine {} \\; 2>/dev/null; true",
+    "electron:reinstall": "rm -rf node_modules/electron/dist && node node_modules/electron/install.js",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
