@@ -8,8 +8,14 @@ import { PermissionToggle } from './PermissionToggle'
 const MOCK_FILES = ['summary.md', 'notes.txt']
 const MOCK_COMMANDS = ['skill-creator', 'expert-manager']
 
+export interface ComposerSubmitMeta {
+  modelChoice: string
+  workspacePath: string
+  permissionMode: 'sandboxed' | 'full_access'
+}
+
 interface ComposerProps {
-  onSubmit: (text: string) => void
+  onSubmit: (text: string, meta: ComposerSubmitMeta) => void
   spaces: string[]
   disabled: boolean
 }
@@ -25,7 +31,10 @@ export function Composer({ onSubmit, spaces, disabled }: ComposerProps) {
 
   function submit() {
     if (!text.trim() || disabled) return
-    onSubmit(text)
+    // Previously dropped entirely: onSubmit only ever received `text`, so picking a model,
+    // binding a workspace, or toggling full access never reached the task that got created —
+    // found by the final whole-branch review.
+    onSubmit(text, { modelChoice: model, workspacePath: workspace ?? '', permissionMode: permission })
     setText('')
   }
 

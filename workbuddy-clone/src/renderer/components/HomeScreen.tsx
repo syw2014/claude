@@ -21,6 +21,7 @@ export function HomeScreen() {
         {CATEGORY_TABS.map((tab) => (
           <button
             key={tab.id}
+            type="button"
             role="tab"
             aria-selected={category === tab.id}
             onClick={() => setCategory(tab.id)}
@@ -32,13 +33,11 @@ export function HomeScreen() {
       <Composer
         spaces={[]}
         disabled={false}
-        onSubmit={(text) =>
+        onSubmit={(text, meta) =>
           submitNewTask({
             title: text,
             category,
-            workspacePath: '',
-            permissionMode: 'sandboxed',
-            modelChoice: 'Auto'
+            ...meta
           })
         }
       />

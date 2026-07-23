@@ -9,7 +9,10 @@ beforeEach(() => {
 })
 
 describe('Composer', () => {
-  it('shows the placeholder hint and submits typed text', async () => {
+  it('shows the placeholder hint and submits typed text plus the picker selections', async () => {
+    // onSubmit used to receive only `text` — the model/workspace/permission picker selections
+    // were silently dropped (final whole-branch review finding). Asserting the default meta
+    // values here guards against that regression resurfacing.
     const onSubmit = vi.fn()
     render(<Composer onSubmit={onSubmit} spaces={[]} disabled={false} />)
 
@@ -17,7 +20,11 @@ describe('Composer', () => {
     await userEvent.type(textarea, '总结这份文档')
     await userEvent.click(screen.getByRole('button', { name: '发送' }))
 
-    expect(onSubmit).toHaveBeenCalledWith('总结这份文档')
+    expect(onSubmit).toHaveBeenCalledWith('总结这份文档', {
+      modelChoice: 'Auto',
+      workspacePath: '',
+      permissionMode: 'sandboxed'
+    })
   })
 
   it('opens the mention popover when typing @', async () => {
