@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import type { TaskRecord } from '../../main/taskStore'
+
+const VISIBLE_COUNT = 5
 
 interface TaskListSidebarProps {
   tasks: TaskRecord[]
@@ -16,14 +19,23 @@ function relativeTime(iso: string): string {
 }
 
 export function TaskListSidebar({ tasks, onOpenTask }: TaskListSidebarProps) {
+  const [expanded, setExpanded] = useState(false)
+  const visibleTasks = expanded ? tasks : tasks.slice(0, VISIBLE_COUNT)
+  const hiddenCount = tasks.length - visibleTasks.length
+
   return (
     <div className="task-list-sidebar">
       <div className="task-list-sidebar__header">任务 ({tasks.length})</div>
-      {tasks.map((task) => (
+      {visibleTasks.map((task) => (
         <button key={task.id} type="button" onClick={() => onOpenTask(task.id)} className="task-list-sidebar__item">
           {task.title} <span className="task-list-sidebar__time">{relativeTime(task.createdAt)}</span>
         </button>
       ))}
+      {hiddenCount > 0 && (
+        <button type="button" className="task-list-sidebar__more" onClick={() => setExpanded(true)}>
+          查看更多 ({hiddenCount})
+        </button>
+      )}
     </div>
   )
 }

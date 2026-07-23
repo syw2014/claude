@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CheckIcon } from './icons'
 
 export const MODEL_OPTIONS = [
   { id: 'Auto', label: 'Auto', costMultiplier: null as number | null },
@@ -27,7 +28,15 @@ export function ModelPicker({ value, onChange }: ModelPickerProps) {
         <div className="model-picker__dropdown">
           <label className="model-picker__max-mode">
             Max 模式
-            <input type="checkbox" checked={maxMode} onChange={(e) => setMaxMode(e.target.checked)} />
+            <input
+              role="switch"
+              aria-label="Max 模式"
+              aria-checked={maxMode}
+              className="switch-input"
+              type="checkbox"
+              checked={maxMode}
+              onChange={(e) => setMaxMode(e.target.checked)}
+            />
           </label>
           {MODEL_OPTIONS.map((opt) => (
             <button
@@ -41,7 +50,14 @@ export function ModelPicker({ value, onChange }: ModelPickerProps) {
             >
               <span>{opt.label}</span>
               {opt.badge && <span className="model-picker__badge">{opt.badge}</span>}
-              {opt.costMultiplier !== null && <span className="model-picker__cost">{opt.costMultiplier.toFixed(2)}x</span>}
+              <span className="model-picker__trailing">
+                {opt.costMultiplier !== null && <span className="model-picker__cost">{opt.costMultiplier.toFixed(2)}x</span>}
+                {opt.id === value && (
+                  <span className="model-picker__check">
+                    <CheckIcon />
+                  </span>
+                )}
+              </span>
             </button>
           ))}
           <button type="button" className="model-picker__custom">配置自定义模型</button>

@@ -4,6 +4,7 @@ import { TriggerPopover } from './TriggerPopover'
 import { ModelPicker } from './ModelPicker'
 import { WorkspacePicker } from './WorkspacePicker'
 import { PermissionToggle } from './PermissionToggle'
+import { MicIcon, PlusIcon, SendIcon } from './icons'
 
 const MOCK_FILES = ['summary.md', 'notes.txt']
 const MOCK_COMMANDS = ['skill-creator', 'expert-manager']
@@ -39,21 +40,32 @@ export function Composer({ onSubmit, spaces, disabled }: ComposerProps) {
   }
 
   return (
-    <div className="composer">
-      <textarea
-        placeholder="今天帮你做些什么？ @ 引用对话文件, / 调用技能与指令"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-      {showMention && <TriggerPopover mode="mention" items={MOCK_FILES} onSelect={(f) => setText((t) => t + f + ' ')} />}
-      {showCommand && <TriggerPopover mode="command" items={MOCK_COMMANDS} onSelect={(c) => setText((t) => t + c + ' ')} />}
-      <div className="composer__footer">
-        <ModelPicker value={model} onChange={setModel} />
+    <div className="composer-wrapper">
+      <div className="composer">
+        <textarea
+          placeholder="今天帮你做些什么？ @ 引用对话文件, / 调用技能与指令"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        {showMention && <TriggerPopover mode="mention" items={MOCK_FILES} onSelect={(f) => setText((t) => `${t}${f} `)} />}
+        {showCommand && <TriggerPopover mode="command" items={MOCK_COMMANDS} onSelect={(c) => setText((t) => `${t}${c} `)} />}
+        <div className="composer__toolbar">
+          <button type="button" className="composer__icon-btn" aria-label="添加附件">
+            <PlusIcon />
+          </button>
+          <div className="composer__toolbar-spacer" />
+          <ModelPicker value={model} onChange={setModel} />
+          <button type="button" className="composer__icon-btn" aria-label="语音输入">
+            <MicIcon />
+          </button>
+          <button type="button" className="composer__send" onClick={submit} disabled={disabled} aria-label="发送">
+            <SendIcon />
+          </button>
+        </div>
+      </div>
+      <div className="composer__footer-row">
         <WorkspacePicker value={workspace} spaces={spaces} onChange={setWorkspace} />
         <PermissionToggle value={permission} onChange={setPermission} />
-        <button type="button" onClick={submit} disabled={disabled}>
-          发送
-        </button>
       </div>
     </div>
   )

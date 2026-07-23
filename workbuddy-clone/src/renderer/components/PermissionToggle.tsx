@@ -21,6 +21,8 @@ export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
             <input
               role="switch"
               aria-label="允许完全访问"
+              aria-checked={value === 'full_access'}
+              className="switch-input"
               type="checkbox"
               checked={value === 'full_access'}
               onChange={(e) => onChange(e.target.checked ? 'full_access' : 'sandboxed')}

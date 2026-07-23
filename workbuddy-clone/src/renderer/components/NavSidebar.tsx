@@ -1,11 +1,13 @@
+import { AssistantIcon, AutomationIcon, ExpertsIcon, MoreIcon, PlusIcon, ProjectsIcon } from './icons'
+
 const NAV_ITEMS = [
-  { route: 'home', label: '新建任务', icon: '➕' },
-  { route: 'assistant', label: '助理', icon: '🤖' },
-  { route: 'projects', label: '项目', icon: '🔗' },
-  { route: 'experts', label: '专家·技能·连接器', icon: '🔌' },
-  { route: 'automation', label: '自动化', icon: '⏰' },
-  { route: 'more', label: '更多', icon: '⊞' }
-] as const
+  { route: 'home', label: '新建任务', Icon: PlusIcon },
+  { route: 'assistant', label: '助理', Icon: AssistantIcon },
+  { route: 'projects', label: '项目', Icon: ProjectsIcon },
+  { route: 'experts', label: '专家·技能·连接器', Icon: ExpertsIcon },
+  { route: 'automation', label: '自动化', Icon: AutomationIcon },
+  { route: 'more', label: '更多', Icon: MoreIcon }
+]
 
 interface NavSidebarProps {
   active: string
@@ -23,7 +25,7 @@ export function NavSidebar({ active, onNavigate }: NavSidebarProps) {
           className={active === item.route ? 'nav-sidebar__item nav-sidebar__item--active' : 'nav-sidebar__item'}
           onClick={() => onNavigate(item.route)}
         >
-          <span className="nav-sidebar__icon">{item.icon}</span> {item.label}
+          <span className="nav-sidebar__icon"><item.Icon /></span> {item.label}
         </button>
       ))}
     </nav>

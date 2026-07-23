@@ -4,6 +4,7 @@ import type { UserMessageEntry } from '../store/tasksStore'
 import { useTasksStore } from '../store/tasksStore'
 import { AssistantTurn } from './AssistantTurn'
 import { Composer } from './Composer'
+import { HistoryIcon, PanelIcon, SearchIcon, ShareIcon } from './icons'
 import { UserMessage } from './UserMessage'
 
 type Segment = { kind: 'user'; text: string } | { kind: 'assistant'; events: AgentEvent[] }
@@ -43,7 +44,23 @@ export function TaskConversationView() {
 
   return (
     <div className="task-conversation-view">
-      <h1>{task.title}</h1>
+      <div className="task-conversation-view__header">
+        <h1>{task.title}</h1>
+        <div className="task-conversation-view__header-icons">
+          <button type="button" aria-label="搜索">
+            <SearchIcon />
+          </button>
+          <button type="button" aria-label="分享">
+            <ShareIcon />
+          </button>
+          <button type="button" aria-label="历史记录">
+            <HistoryIcon />
+          </button>
+          <button type="button" aria-label="面板">
+            <PanelIcon />
+          </button>
+        </div>
+      </div>
       <div className="task-conversation-view__thread">
         {segments.map((segment, i) =>
           segment.kind === 'user' ? (

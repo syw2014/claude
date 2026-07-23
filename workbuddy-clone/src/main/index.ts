@@ -8,6 +8,9 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 808,
+    // Traffic lights float over the renderer's own .app-topbar row (matching the real app's
+    // custom title bar with sidebar-toggle/search/filter icons) instead of a native title bar.
+    titleBarStyle: 'hiddenInset',
     webPreferences: { preload: path.join(__dirname, '../preload/index.js') }
   })
 

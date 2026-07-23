@@ -31,7 +31,39 @@ button { font-family: inherit; }
 
 /* ---------- App shell ---------- */
 
-.app-shell { display: flex; height: 100vh; }
+.app-shell { display: flex; flex-direction: column; height: 100vh; }
+
+/* Draggable custom title-bar row (traffic lights float over the left padding via
+ * titleBarStyle: 'hiddenInset' in main/index.ts) — decorative sidebar-toggle/search/filter
+ * icons, added after comparing a running screenshot against the real app's top bar. */
+.app-topbar {
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 78px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+  -webkit-app-region: drag;
+}
+.app-topbar__icon-btn {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  cursor: pointer;
+}
+.app-topbar__icon-btn:hover { background: var(--border-subtle); }
+
+.app-shell__row { flex: 1; display: flex; min-height: 0; }
 .app-shell__sidebar {
   width: 260px;
   background: var(--bg-sidebar);
@@ -62,7 +94,14 @@ button { font-family: inherit; }
 /* ---------- Nav sidebar ---------- */
 
 .nav-sidebar__brand { font-size: 11px; color: var(--text-secondary); padding: 8px 10px 12px; }
-.nav-sidebar__icon { display: inline-block; width: 16px; text-align: center; }
+.nav-sidebar__icon {
+  display: inline-flex;
+  width: 16px;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
 .nav-sidebar__item {
   display: flex;
   align-items: center;
@@ -79,6 +118,7 @@ button { font-family: inherit; }
 }
 .nav-sidebar__item:hover { background: var(--border-subtle); }
 .nav-sidebar__item--active { background: var(--border-subtle); font-weight: 600; }
+.nav-sidebar__item--active .nav-sidebar__icon { color: var(--text-primary); }
 
 /* ---------- Task list + spaces tree ---------- */
 
@@ -104,6 +144,19 @@ button { font-family: inherit; }
 }
 .task-list-sidebar__item:hover { background: var(--border-subtle); }
 .task-list-sidebar__time { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+.task-list-sidebar__more {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.task-list-sidebar__more:hover { background: var(--border-subtle); }
 
 .spaces-tree button {
   display: block;
@@ -121,9 +174,45 @@ button { font-family: inherit; }
 
 /* ---------- Composer + its pickers ---------- */
 
-.composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; margin: 12px; }
+.composer-wrapper { margin: 12px; }
+.composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; }
 .composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; min-height: 60px; font-family: inherit; }
-.composer__footer { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+
+/* Inside the composer box: attachment icon (left), model picker + mic + send (right) — matches
+ * the real app's layout, which the original single flat .composer__footer row didn't. */
+.composer__toolbar { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
+.composer__toolbar-spacer { flex: 1; }
+.composer__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  border-radius: 999px;
+  font-size: 16px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.composer__icon-btn:hover { background: var(--bg-sidebar); }
+.composer__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: 15px;
+  cursor: pointer;
+}
+.composer__send:disabled { opacity: 0.4; cursor: default; }
+
+/* Below the composer box, not inside it — matches the real app's layout. */
+.composer__footer-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 
 .picker-toggle {
   border: 1px solid var(--border-subtle);
@@ -148,9 +237,16 @@ button { font-family: inherit; }
   border-radius: 10px;
   padding: 8px;
   min-width: 220px;
+  max-height: 60vh;
+  overflow-y: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
   z-index: 10;
 }
+/* ModelPicker's trigger sits at the far right of .composer__toolbar (near the window's own
+ * right edge), so a dropdown anchored to its own left:0 overflows past the viewport — found via
+ * a Playwright screenshot after the visual-fidelity pass (the Max-mode switch was rendering
+ * entirely off-screen). Grow leftward from the trigger's right edge instead. */
+.model-picker__dropdown { left: auto; right: 0; }
 .model-picker__option,
 .workspace-picker__dropdown button,
 .workspace-picker__dropdown input {
@@ -170,15 +266,41 @@ button { font-family: inherit; }
 .model-picker__option:hover,
 .workspace-picker__dropdown button:hover { background: var(--bg-sidebar); }
 .model-picker__badge { font-size: 10px; background: var(--status-error); color: #fff; border-radius: 4px; padding: 1px 4px; }
-.model-picker__cost { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
-.model-picker__max-mode { display: flex; justify-content: space-between; padding: 6px 8px; font-size: 13px; }
+.model-picker__trailing { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.model-picker__cost { color: var(--text-secondary); font-size: 12px; }
+.model-picker__check { color: var(--status-success); font-size: 14px; display: flex; }
+.model-picker__max-mode { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; font-size: 13px; }
 .permission-toggle__dropdown p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
 
-/* Direct-child combinator (not a plain descendant selector) so this only targets the
- * composer's own send button, not the last button inside a nested open dropdown — see
- * Task 21's finding: ModelPicker/WorkspacePicker render their own dropdown buttons nested
- * inside .composer__footer, and the last such button is :last-child of its own parent div. */
-.composer__footer > button:last-child { background: var(--accent-bg); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+/* Pill-shaped toggle switch (Max 模式, 允许完全访问) instead of a bare native checkbox —
+ * ::before on a checkbox works fine in Chromium/Electron once appearance is reset to none. */
+.switch-input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.switch-input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+.switch-input:checked { background: var(--status-success); }
+.switch-input:checked::before { transform: translateX(14px); }
 
 .trigger-popover {
   border: 1px solid var(--border-subtle);
@@ -195,8 +317,9 @@ button { font-family: inherit; }
 /* ---------- Home screen ---------- */
 
 .home-screen { padding: 48px; max-width: 720px; }
-.home-screen h1 { font-size: 42px; margin: 0 0 4px; }
-.home-screen p { color: var(--text-secondary); margin: 0 0 24px; }
+.home-screen__hero { margin-bottom: 28px; }
+.home-screen h1 { font-size: 44px; font-weight: 700; line-height: 1.15; margin: 0; }
+.home-screen__tagline { font-size: 40px; font-weight: 700; line-height: 1.15; color: var(--text-primary); margin: 0; }
 .home-screen [role='tablist'] { display: flex; gap: 8px; margin-bottom: 24px; }
 .home-screen [role='tab'] {
   border: 1px solid var(--border-subtle);
@@ -209,10 +332,41 @@ button { font-family: inherit; }
 }
 .home-screen [role='tab'][aria-selected='true'] { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); }
 
+.home-screen__pills { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.home-screen__pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.home-screen__pill:hover { background: var(--bg-sidebar); }
+
 /* ---------- Task conversation view ---------- */
 
 .task-conversation-view { display: flex; flex-direction: column; height: 100%; }
-.task-conversation-view h1 { padding: 20px 24px 0; margin: 0; font-size: 18px; }
+.task-conversation-view__header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
+.task-conversation-view__header h1 { margin: 0; font-size: 18px; }
+.task-conversation-view__header-icons { display: flex; gap: 2px; }
+.task-conversation-view__header-icons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.task-conversation-view__header-icons button:hover { background: var(--bg-sidebar); }
 .task-conversation-view__thread { flex: 1; overflow-y: auto; }
 .task-conversation-view__disclaimer { text-align: center; color: var(--text-secondary); font-size: 12px; padding: 8px; margin: 0; }
 
