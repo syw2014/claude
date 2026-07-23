@@ -1,0 +1,33 @@
+import { useState } from 'react'
+
+interface PermissionToggleProps {
+  value: 'sandboxed' | 'full_access'
+  onChange: (mode: 'sandboxed' | 'full_access') => void
+}
+
+export function PermissionToggle({ value, onChange }: PermissionToggleProps) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="permission-toggle">
+      <button type="button" onClick={() => setOpen((v) => !v)}>
+        {value === 'sandboxed' ? '默认权限' : '完全访问'} ⌄
+      </button>
+      {open && (
+        <div className="permission-toggle__dropdown">
+          <p>当前为默认权限，所有操作会在安全沙箱约束内进行，超出范围会请求你的允许。</p>
+          <label>
+            允许完全访问
+            <input
+              role="switch"
+              aria-label="允许完全访问"
+              type="checkbox"
+              checked={value === 'full_access'}
+              onChange={(e) => onChange(e.target.checked ? 'full_access' : 'sandboxed')}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  )
+}
