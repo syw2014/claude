@@ -11,33 +11,36 @@ test('full task lifecycle: new task, streaming reply, follow-up, reopen', async 
   // a second run, makes the sidebar-reopen step below ambiguous (multiple matching buttons).
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'buddyclone-e2e-'))
 
-  const app = await electron.launch({
-    args: [path.join(__dirname, '../../out/main/index.js'), `--user-data-dir=${userDataDir}`]
-  })
-
   try {
-    const window = await app.firstWindow()
+    const app = await electron.launch({
+      args: [path.join(__dirname, '../../out/main/index.js'), `--user-data-dir=${userDataDir}`]
+    })
 
-    await window.getByPlaceholder(/今天帮你做些什么/).fill('总结这份文档')
-    await window.getByRole('button', { name: '发送' }).click()
+    try {
+      const window = await app.firstWindow()
 
-    await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
-    // Not getByText('已完成') — the fixture's markdown answer also renders an "已完成" heading
-    // alongside the assistant-status div (same ambiguity fixed via data-testid in Tasks 18/19).
-    await expect(window.getByTestId('assistant-status')).toHaveText('已完成', { timeout: 10_000 })
+      await window.getByPlaceholder(/今天帮你做些什么/).fill('总结这份文档')
+      await window.getByRole('button', { name: '发送' }).click()
 
-    await window.getByPlaceholder(/今天帮你做些什么/).fill('再补充一点')
-    await window.getByRole('button', { name: '发送' }).click()
-    await expect(window.getByText('补充说明')).toBeVisible({ timeout: 10_000 })
+      await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+      // Not getByText('已完成') — the fixture's markdown answer also renders an "已完成" heading
+      // alongside the assistant-status div (same ambiguity fixed via data-testid in Tasks 18/19).
+      await expect(window.getByTestId('assistant-status')).toHaveText('已完成', { timeout: 10_000 })
 
-    // Not getByText('总结这份文档') — TaskListSidebar always renders alongside the task view, so
-    // the title matches both the sidebar's list button and the page's <h1> simultaneously.
-    // Scoping to role=button selects only the sidebar entry; .first() picks the most recently
-    // created match (new tasks are prepended) in case more than one task shares this title.
-    await window.getByRole('button', { name: '总结这份文档' }).first().click()
-    await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+      await window.getByPlaceholder(/今天帮你做些什么/).fill('再补充一点')
+      await window.getByRole('button', { name: '发送' }).click()
+      await expect(window.getByText('补充说明')).toBeVisible({ timeout: 10_000 })
+
+      // Not getByText('总结这份文档') — TaskListSidebar always renders alongside the task view, so
+      // the title matches both the sidebar's list button and the page's <h1> simultaneously.
+      // Scoping to role=button selects only the sidebar entry; .first() picks the most recently
+      // created match (new tasks are prepended) in case more than one task shares this title.
+      await window.getByRole('button', { name: '总结这份文档' }).first().click()
+      await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+    } finally {
+      await app.close()
+    }
   } finally {
-    await app.close()
     fs.rmSync(userDataDir, { recursive: true, force: true })
   }
 })

@@ -50,4 +50,27 @@ describe('useTasksStore', () => {
       { type: 'message:markdown', taskId: 'new-1', text: 'hi' }
     ])
   })
+
+  it('updates the matching task\'s status in `tasks` when a terminal event streams in', async () => {
+    // Regression test for a real bug found by the Task 22 e2e test: the store used to only
+    // append incoming events to activeEvents, never touching `tasks`, so a task stayed stuck
+    // showing status: 'running' forever after actually completing (TaskConversationView's
+    // `running` check reads task.status from this array, not from the event stream).
+    let capturedCb: ((e: unknown) => void) | undefined
+    window.agentBridge = {
+      listTasks: vi.fn(async () => []),
+      createTask: vi.fn(async (input) => ({ id: 'new-1', ...input, status: 'running', events: [] })),
+      sendFollowUp: vi.fn(),
+      onEvent: vi.fn((_taskId, cb) => { capturedCb = cb; return () => {} }),
+      pickLocalFolder: vi.fn()
+    } as any
+
+    await useTasksStore.getState().submitNewTask({
+      title: 't', category: 'daily-office', workspacePath: '/tmp', permissionMode: 'sandboxed', modelChoice: 'Auto'
+    })
+    expect(useTasksStore.getState().tasks[0].status).toBe('running')
+
+    capturedCb?.({ type: 'task:completed', taskId: 'new-1' })
+    expect(useTasksStore.getState().tasks[0].status).toBe('completed')
+  })
 })
