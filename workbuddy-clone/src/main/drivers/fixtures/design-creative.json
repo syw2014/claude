@@ -1,0 +1,11 @@
+{
+  "category": "design-creative",
+  "steps": [
+    { "id": "s1", "title": "理解风格要求", "thinking": "先明确配色和排版方向。", "delayMs": 300 },
+    { "id": "s2", "title": "生成设计稿", "toolCall": { "tool": "generate_asset", "label": "生成设计草图", "args": { "style": "modern" } }, "delayMs": 500 },
+    { "id": "s3", "title": "整理输出", "delayMs": 300 }
+  ],
+  "writeFile": { "relativePath": "output/design-brief.md", "content": "# 设计说明\n\n示例设计简报。\n" },
+  "finalMarkdown": "## 已完成\n\n设计简报见 `output/design-brief.md`。",
+  "followUp": { "thinking": "再调整一下细节。", "finalMarkdown": "已根据反馈微调设计细节。" }
+}

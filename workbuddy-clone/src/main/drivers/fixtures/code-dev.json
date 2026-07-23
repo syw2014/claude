@@ -1,0 +1,11 @@
+{
+  "category": "code-dev",
+  "steps": [
+    { "id": "s1", "title": "理解需求", "thinking": "先看看要改哪些文件。", "delayMs": 300 },
+    { "id": "s2", "title": "定位代码", "toolCall": { "tool": "run_command", "label": "搜索相关代码", "args": { "cmd": "rg TODO" } }, "delayMs": 400 },
+    { "id": "s3", "title": "生成补丁", "delayMs": 300 }
+  ],
+  "writeFile": { "relativePath": "output/patch-notes.md", "content": "# 代码变更说明\n\n示例补丁说明。\n" },
+  "finalMarkdown": "## 已完成\n\n改动说明见 `output/patch-notes.md`。",
+  "followUp": { "thinking": "检查一下是否有遗漏。", "finalMarkdown": "已确认没有遗漏的改动。" }
+}

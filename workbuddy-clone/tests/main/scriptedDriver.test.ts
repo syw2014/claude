@@ -44,4 +44,15 @@ describe('ScriptedDriver', () => {
     const written = fs.readFileSync(path.join(sandboxRoot, 't1', 'output/summary.md'), 'utf-8')
     expect(written).toContain('任务总结')
   })
+
+  it.each(['daily-office', 'code-dev', 'design-creative'] as const)(
+    'resolves the %s fixture and completes without throwing',
+    async (category) => {
+      const driver = new ScriptedDriver(fixturesDir, sandboxRoot)
+      const events: AgentEvent[] = []
+      driver.start(makeTask({ id: `t-${category}`, category }), (e) => events.push(e))
+      await vi.runAllTimersAsync()
+      expect(events.at(-1)).toMatchObject({ type: 'task:completed' })
+    }
+  )
 })
