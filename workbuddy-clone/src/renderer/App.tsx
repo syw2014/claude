@@ -7,6 +7,8 @@ import { HomeScreen } from './components/HomeScreen'
 import { TaskConversationView } from './components/TaskConversationView'
 import { useTasksStore } from './store/tasksStore'
 
+type Route = 'home' | 'task' | 'assistant' | 'projects' | 'experts' | 'automation' | 'more'
+
 const ROUTE_TITLES: Record<string, string> = {
   assistant: '助理',
   projects: '项目',
@@ -16,7 +18,11 @@ const ROUTE_TITLES: Record<string, string> = {
 }
 
 export function App() {
-  const [route, setRoute] = useState('home')
+  // Typed as the Route union (not bare string) so a typo in a route id fails to compile —
+  // minor finding from the final whole-branch review. NavSidebar's onNavigate prop stays typed
+  // as (route: string) => void (Task 16, unchanged) since its NAV_ITEMS routes aren't visible
+  // to this union; handleNavigate is the one place that bridges the two.
+  const [route, setRoute] = useState<Route>('home')
   const tasks = useTasksStore((s) => s.tasks)
   const activeTaskId = useTasksStore((s) => s.activeTaskId)
   const loadTasks = useTasksStore((s) => s.loadTasks)
@@ -34,7 +40,7 @@ export function App() {
   }, [activeTaskId])
 
   function handleNavigate(next: string) {
-    setRoute(next)
+    setRoute(next as Route)
   }
 
   function handleOpenTask(id: string) {
@@ -42,7 +48,7 @@ export function App() {
     setRoute('task')
   }
 
-  let content
+  let content: JSX.Element
   if (route === 'home') content = <HomeScreen />
   else if (route === 'task') content = <TaskConversationView />
   else content = <PlaceholderScreen title={ROUTE_TITLES[route] ?? route} />
