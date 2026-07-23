@@ -82,7 +82,7 @@ workbuddy-clone/
       agentRuntime.test.ts
       ipc.test.ts
     renderer/
-      tasksStore.test.ts
+      tasksStore.test.tsx
       TriggerPopover.test.tsx
       ModelPicker.test.tsx
       WorkspacePicker.test.tsx
@@ -1201,7 +1201,12 @@ interface IpcMainLike {
   handle(channel: string, fn: (event: unknown, ...args: any[]) => any): void
 }
 interface DialogLike {
-  showOpenDialog(opts: { properties: string[] }): Promise<{ canceled: boolean; filePaths: string[] }>
+  // `properties` is optional here (not just `string[]`) because Electron's real
+  // `Dialog.showOpenDialog`'s `OpenDialogOptions.properties` is optional — matching that
+  // exactly is required for `npm run typecheck` to accept passing the real `dialog` object
+  // (from `main/index.ts`) where this type is expected; a required field here fails typecheck
+  // even though every call site in this codebase always passes it.
+  showOpenDialog(opts: { properties?: string[] }): Promise<{ canceled: boolean; filePaths: string[] }>
 }
 interface SenderLike {
   send(channel: string, ...args: unknown[]): void
@@ -1337,7 +1342,7 @@ git commit -m "feat: wire IPC handlers and preload agentBridge"
 
 **Files:**
 - Create: `src/renderer/store/tasksStore.ts`
-- Test: `tests/renderer/tasksStore.test.ts`
+- Test: `tests/renderer/tasksStore.test.tsx`
 
 **Interfaces:**
 - Consumes: `window.agentBridge` (Task 8)
@@ -1346,7 +1351,7 @@ git commit -m "feat: wire IPC handlers and preload agentBridge"
 - [ ] **Step 1: Write the failing test**
 
 ```tsx
-// tests/renderer/tasksStore.test.ts
+// tests/renderer/tasksStore.test.tsx
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useTasksStore } from '../../src/renderer/store/tasksStore'
 
@@ -1392,7 +1397,7 @@ describe('useTasksStore', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `npm run test:renderer -- tests/renderer/tasksStore.test.ts`
+Run: `npm run test:renderer -- tests/renderer/tasksStore.test.tsx`
 Expected: FAIL — module not found.
 
 - [ ] **Step 3: Implement**
@@ -1459,13 +1464,13 @@ export const useTasksStore = create<TasksState>((set, get) => ({
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `npm run test:renderer -- tests/renderer/tasksStore.test.ts`
+Run: `npm run test:renderer -- tests/renderer/tasksStore.test.tsx`
 Expected: PASS (2 tests)
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/renderer/store/tasksStore.ts tests/renderer/tasksStore.test.ts
+git add src/renderer/store/tasksStore.ts tests/renderer/tasksStore.test.tsx
 git commit -m "feat: add renderer tasksStore (zustand)"
 ```
 
@@ -2842,9 +2847,9 @@ body {
 import './theme.css'
 ```
 
-- [ ] **Step 4: Manual verify**
+- [ ] **Step 4: Manual verify — controller does this, not the implementer**
 
-Run: `npm run dev`. Confirm the sidebar has a light-gray background, main content is white/near-white, the send button is a black pill — visually approximating the reference screenshots (exact-pixel matching is not required for v1; the spec calls for reusing WorkBuddy's palette, not pixel-perfect theming).
+`npm run dev` spawns a real Electron GUI window, which does not reliably run inside an implementer subagent's sandbox (confirmed on Task 8: a subagent spent 28 minutes and 85 tool calls discovering that even `Electron --version` hangs indefinitely there, before any app code runs — this is not the ENOENT binary-extraction flake, which is a separate, real, fixable issue documented in the ledger). The implementer should skip this step, note in their report that it needs controller verification, and move on. The controller runs `npm run dev` after the task is otherwise done, confirms the sidebar has a light-gray background, main content is white/near-white, and the send button is a black pill — visually approximating the reference screenshots (exact-pixel matching is not required for v1) — then kills the dev process before proceeding to review.
 
 - [ ] **Step 5: Commit**
 
