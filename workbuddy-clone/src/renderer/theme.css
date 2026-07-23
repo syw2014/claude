@@ -1,0 +1,43 @@
+/* src/renderer/theme.css
+ *
+ * Color tokens sampled visually from WorkBuddy reference screenshots
+ * (2026-07-22/research/screenshots/*.png). This is a v1 prototype: the
+ * palette below reuses WorkBuddy's own look as a placeholder — close visual
+ * approximation, not pixel-perfect extraction. A custom-theme pass is out
+ * of scope for this task.
+ */
+:root {
+  --bg-sidebar: #f6f6f7;
+  --bg-main: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #8f8f94;
+  --accent-bg: #1a1a1a;
+  --accent-text: #ffffff;
+  --border-subtle: #e6e6e8;
+  --status-error: #e5484d;
+  --status-success: #30a46c;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  color: var(--text-primary);
+  background: var(--bg-main);
+}
+
+.app-shell { display: flex; height: 100vh; }
+.app-shell__sidebar { width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); overflow-y: auto; }
+.app-shell__content { flex: 1; overflow-y: auto; }
+
+.nav-sidebar__item { display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer; }
+.nav-sidebar__item--active { background: var(--border-subtle); border-radius: 6px; }
+
+.composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; margin: 12px; }
+.composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; }
+.composer__footer { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+/* Direct-child combinator (not the brief's plain descendant form) so this only
+ * targets the composer's own send button, not the last button inside a nested
+ * dropdown (e.g. ModelPicker/WorkspacePicker's "last child of their own
+ * dropdown div" also happens to satisfy `:last-child` under a descendant
+ * selector). See task-21-report.md for detail. */
+.composer__footer > button:last-child { background: var(--accent-bg); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
