@@ -1,0 +1,11 @@
+{
+  "category": "daily-office",
+  "steps": [
+    { "id": "s1", "title": "理解任务", "thinking": "让我先弄清楚你需要什么样的总结格式。", "delayMs": 300 },
+    { "id": "s2", "title": "检索资料", "toolCall": { "tool": "search_knowledge", "label": "搜索知识库内容", "args": { "query": "demo" } }, "delayMs": 400 },
+    { "id": "s3", "title": "整理结果", "delayMs": 300 }
+  ],
+  "writeFile": { "relativePath": "output/summary.md", "content": "# 任务总结\n\n这是一份由 ScriptedDriver 生成的示例文档。\n" },
+  "finalMarkdown": "## 已完成\n\n已经为你整理好总结，保存在 `output/summary.md`。",
+  "followUp": { "thinking": "让我再补充一点细节。", "finalMarkdown": "补充说明：以上总结已按你的要求覆盖了核心要点。" }
+}
