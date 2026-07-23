@@ -1,5 +1,8 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import path from 'node:path'
+import { TaskStore } from './taskStore'
+import { AgentRuntime } from './agentRuntime'
+import { registerIpcHandlers } from './ipc'
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -7,6 +10,12 @@ function createWindow() {
     height: 808,
     webPreferences: { preload: path.join(__dirname, '../preload/index.js') }
   })
+
+  const userData = app.getPath('userData')
+  const store = new TaskStore(path.join(userData, 'tasks.json'))
+  const runtime = new AgentRuntime(store, path.join(userData, 'workspace'), path.join(__dirname, 'drivers/fixtures'))
+  registerIpcHandlers(ipcMain, runtime, store, dialog, win.webContents)
+
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
