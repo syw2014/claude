@@ -226,7 +226,15 @@ export default defineConfig({
 `tests/renderer/setup.ts`:
 ```ts
 import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(() => {
+  cleanup()
+})
 ```
+
+**Fixed during Task 11's implementation and backported here:** without explicit `afterEach(cleanup)`, React Testing Library's DOM cleanup between tests never runs — this project's `vitest.renderer.config.ts` doesn't set `test.globals: true`, which is what RTL's own auto-registration otherwise relies on. Without it, any two tests in the same file that render overlapping content (e.g. two tests each opening the same dropdown) can find each other's leftover DOM nodes and throw ambiguous "multiple elements found" errors. Tasks 1-10's renderer tests happened not to hit this (each test's content was distinct enough, or only one test per file rendered the relevant markup); Task 11 was the first to collide with it.
 
 - [x] **Step 6: Minimal main process boot**
 
