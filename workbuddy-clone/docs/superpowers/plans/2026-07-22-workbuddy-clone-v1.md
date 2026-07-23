@@ -181,12 +181,38 @@ workbuddy-clone/
 
 - [x] **Step 3: Add electron.vite.config.ts**
 
+**Amended after Task 22's e2e test found a real bug the rest of the plan never caught:**
+`ScriptedDriver` (Task 5) reads fixture JSON via `fs.readFileSync` at runtime, not a static
+import — so Vite's bundler never sees them as build inputs and never copies them into
+`out/main/`. Every real task submission in the actual built app threw `ENOENT` and silently
+failed; no unit test caught this because they all point `fixturesDir` at the source tree
+directly. A `postbuild` npm script doesn't fix it either — verified empirically that
+`electron-vite build` empties `out/main/` on every build, dev-mode rebuilds included, so a
+one-off copy doesn't survive. The fix is a `closeBundle` plugin hook, which fires after every
+build (dev rebuild or production):
+
 ```ts
-import { defineConfig } from 'electron-vite'
+import fs from 'node:fs'
+import path from 'node:path'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'electron-vite'
+
+function copyFixturesPlugin() {
+  return {
+    name: 'copy-fixtures',
+    closeBundle() {
+      const srcDir = path.resolve(__dirname, 'src/main/drivers/fixtures')
+      const outDir = path.resolve(__dirname, 'out/main/drivers/fixtures')
+      fs.mkdirSync(outDir, { recursive: true })
+      for (const file of fs.readdirSync(srcDir)) {
+        fs.copyFileSync(path.join(srcDir, file), path.join(outDir, file))
+      }
+    }
+  }
+}
 
 export default defineConfig({
-  main: { build: { outDir: 'out/main' } },
+  main: { build: { outDir: 'out/main' }, plugins: [copyFixturesPlugin()] },
   preload: { build: { outDir: 'out/preload' } },
   renderer: {
     root: 'src/renderer',
@@ -1443,6 +1469,27 @@ interface TasksState {
   sendFollowUp(message: string): Promise<void>
 }
 
+// Terminal events carry a status change that must also land on the matching entry in `tasks`
+// (not just `activeEvents`) — otherwise TaskConversationView's `running` check (derived from
+// `task.status === 'running'`) never flips, since the renderer's `tasks` array is a snapshot
+// from creation time with no other path back to the main process's TaskStore. Found by Task
+// 22's e2e test: without this, every task got stuck showing "思考中..." forever after actually
+// completing — no unit test exercises a live status transition end-to-end.
+function statusForEvent(event: AgentEvent): TaskRecord['status'] | null {
+  if (event.type === 'task:completed') return 'completed'
+  if (event.type === 'task:failed') return 'failed'
+  if (event.type === 'task:needs_input') return 'needs_input'
+  return null
+}
+
+function applyEvent(state: TasksState, taskId: string, event: AgentEvent): Partial<TasksState> {
+  const status = statusForEvent(event)
+  return {
+    activeEvents: [...state.activeEvents, event],
+    tasks: status ? state.tasks.map((t) => (t.id === taskId ? { ...t, status } : t)) : state.tasks
+  }
+}
+
 export const useTasksStore = create<TasksState>((set, get) => ({
   tasks: [],
   activeTaskId: null,
@@ -1457,7 +1504,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     const record = get().tasks.find((t) => t.id === id)
     set({ activeTaskId: id, activeEvents: record?.events ?? [] })
     window.agentBridge.onEvent(id, (event) => {
-      set((state) => ({ activeEvents: [...state.activeEvents, event] }))
+      set((state) => applyEvent(state, id, event))
     })
   },
 
@@ -1469,7 +1516,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     // every task's first event (see Task 7's subscribe() replay fix for the mirror-image bug).
     set((state) => ({ tasks: [record, ...state.tasks], activeTaskId: record.id, activeEvents: record.events }))
     window.agentBridge.onEvent(record.id, (event) => {
-      set((state) => ({ activeEvents: [...state.activeEvents, event] }))
+      set((state) => applyEvent(state, record.id, event))
     })
   },
 
@@ -2915,35 +2962,63 @@ export default defineConfig({
 
 - [ ] **Step 2: Write the smoke test**
 
+**Amended after actually running this test surfaced three real issues** (documented fully in
+the ledger — this is the corrected version, not the originally-planned one):
+1. `getByText('已完成')` is ambiguous — the fixture's markdown answer renders an `已完成`
+   heading alongside the status div (same class of issue fixed via `data-testid` in Tasks
+   18/19, missed here originally).
+2. `getByText('总结这份文档').click()` for the reopen step is ambiguous — `TaskListSidebar`
+   always renders alongside the task view, so the title matches both the sidebar button and
+   the page's `<h1>` at once. Scope to `role: 'button'`, and use `.first()` in case more than
+   one task shares the title (new tasks are prepended, so `.first()` is the most recent).
+3. No per-run isolation — repeated runs wrote into Electron's real default userData directory
+   and left permanent duplicate tasks there (this actually happened during development; had to
+   be cleaned up by hand). Use a fresh temp `--user-data-dir` per run, removed after.
+
 ```ts
 // tests/e2e/smoke.spec.ts
-import { test, expect, _electron as electron } from '@playwright/test'
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { _electron as electron, expect, test } from '@playwright/test'
 
 test('full task lifecycle: new task, streaming reply, follow-up, reopen', async () => {
-  const app = await electron.launch({ args: [path.join(__dirname, '../../out/main/index.js')] })
-  const window = await app.firstWindow()
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'buddyclone-e2e-'))
 
-  await window.getByPlaceholder(/今天帮你做些什么/).fill('总结这份文档')
-  await window.getByRole('button', { name: '发送' }).click()
+  const app = await electron.launch({
+    args: [path.join(__dirname, '../../out/main/index.js'), `--user-data-dir=${userDataDir}`]
+  })
 
-  await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
-  await expect(window.getByText('已完成')).toBeVisible({ timeout: 10_000 })
+  try {
+    const window = await app.firstWindow()
 
-  await window.getByPlaceholder(/今天帮你做些什么/).fill('再补充一点')
-  await window.getByRole('button', { name: '发送' }).click()
-  await expect(window.getByText('补充说明')).toBeVisible({ timeout: 10_000 })
+    await window.getByPlaceholder(/今天帮你做些什么/).fill('总结这份文档')
+    await window.getByRole('button', { name: '发送' }).click()
 
-  await window.getByText('总结这份文档').click()
-  await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+    await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+    await expect(window.getByTestId('assistant-status')).toHaveText('已完成', { timeout: 10_000 })
 
-  await app.close()
+    await window.getByPlaceholder(/今天帮你做些什么/).fill('再补充一点')
+    await window.getByRole('button', { name: '发送' }).click()
+    await expect(window.getByText('补充说明')).toBeVisible({ timeout: 10_000 })
+
+    await window.getByRole('button', { name: '总结这份文档' }).first().click()
+    await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+  } finally {
+    await app.close()
+    fs.rmSync(userDataDir, { recursive: true, force: true })
+  }
 })
 ```
 
-- [ ] **Step 3: Run the smoke test**
+- [ ] **Step 3: Run the smoke test — controller does this, not the implementer**
 
-Run: `npm run build && npm run e2e`
+Like Tasks 8/21's manual verification, this launches a real Electron GUI process — same
+sandbox limitation applies. The implementer should skip actually running this and note it
+needs controller verification. The controller runs:
+
+Run: `env -u ELECTRON_RUN_AS_NODE npm run build && env -u ELECTRON_RUN_AS_NODE npm run e2e` (the
+`env -u ELECTRON_RUN_AS_NODE` prefix is required — see Global Constraints)
 Expected: PASS (1 test) — the window opens, a task streams to completion, a follow-up streams its scripted reply, and reopening the task from the sidebar shows it again.
 
 - [ ] **Step 4: Commit**
