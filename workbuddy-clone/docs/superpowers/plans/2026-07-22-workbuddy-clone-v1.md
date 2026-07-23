@@ -10,6 +10,7 @@
 
 ## Global Constraints
 
+- `npm run typecheck` (added in Task 1) must pass with zero errors after every task's changes, in addition to that task's own tests — `vite`/`electron-vite build` does not type-check by default, so a build succeeding is not evidence types are correct.
 - Spec: `../specs/2026-07-22-workbuddy-clone-design.md` — this plan implements that spec's "v1 Scope" section only. Do not build 助理/项目/专家·技能·连接器/自动化/更多 beyond a shared placeholder screen.
 - `ScriptedDriver`'s real file writes are always confined to `app.getPath('userData')/workspace/<taskId>/` — the `PermissionToggle`'s "允许完全访问" switch is UI-only in v1 and must never widen this (spec, "PermissionToggle" bullet).
 - No real LLM calls, no `CliDriver`, no results/artifacts panel, no voice input, no login, no auto-update (spec, "Explicitly out of scope").
@@ -118,6 +119,7 @@ workbuddy-clone/
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
     "test:main": "vitest run --config vitest.main.config.ts",
     "test:renderer": "vitest run --config vitest.renderer.config.ts",
     "test": "npm run test:main && npm run test:renderer",
@@ -129,6 +131,9 @@ workbuddy-clone/
     "vite": "^5.4.0",
     "@vitejs/plugin-react": "^4.3.0",
     "typescript": "^5.5.0",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
     "vitest": "^2.0.0",
     "jsdom": "^24.1.0",
     "@testing-library/react": "^16.0.0",
@@ -153,13 +158,13 @@ workbuddy-clone/
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "moduleResolution": "bundler",
     "strict": true,
     "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["vitest/globals"]
+    "types": ["vitest/globals", "node"]
   },
   "include": ["src", "tests"]
 }
@@ -279,8 +284,8 @@ export function App() {
 
 - [ ] **Step 9: Install and verify boot**
 
-Run: `npm install && npm run dev`
-Expected: an Electron window opens titled "BuddyClone" showing the text "BuddyClone", no console errors in the DevTools console.
+Run: `npm install && npm run typecheck && npm run dev`
+Expected: `typecheck` reports zero errors; the Electron window opens titled "BuddyClone" showing the text "BuddyClone", no console errors in the DevTools console.
 
 - [ ] **Step 10: Commit**
 
