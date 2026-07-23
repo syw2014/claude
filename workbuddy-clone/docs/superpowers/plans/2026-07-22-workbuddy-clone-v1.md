@@ -2475,6 +2475,13 @@ Expected: FAIL — module not found.
 
 - [ ] **Step 3: Implement each piece**
 
+The chevron (and, in `ToolCallCard`, the 🔍 icon) is wrapped in its own `<span>` rather than
+sitting as a bare sibling text node next to the label — found necessary during Task 18's
+implementation: `screen.getByText('深度思考')` (exact match, the test's actual query) only
+matches an element's own direct text-node children, and a bare `深度思考 {chevron}` puts both
+the label and chevron in the button's direct text nodes, breaking the exact match. Wrapping
+the chevron moves it out of the button's direct text nodes and into the span's own.
+
 ```tsx
 // src/renderer/components/ThinkingBlock.tsx
 import { useState } from 'react'
@@ -2484,7 +2491,7 @@ export function ThinkingBlock({ text }: { text: string }) {
   return (
     <div className="thinking-block">
       <button type="button" onClick={() => setOpen((v) => !v)}>
-        深度思考 {open ? '⌃' : '⌄'}
+        深度思考 <span>{open ? '⌃' : '⌄'}</span>
       </button>
       {open && <p className="thinking-block__text">{text}</p>}
     </div>
@@ -2506,7 +2513,7 @@ export function ToolCallCard({ label, args }: ToolCallCardProps) {
   return (
     <div className="tool-call-card">
       <button type="button" onClick={() => setOpen((v) => !v)}>
-        🔍 {label} {open ? '⌃' : '⌄'}
+        <span>🔍</span> {label} <span>{open ? '⌃' : '⌄'}</span>
       </button>
       {open && <pre className="tool-call-card__args">{JSON.stringify(args, null, 2)}</pre>}
     </div>
