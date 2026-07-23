@@ -8,3 +8,7 @@ test-results/
 # Extracted third-party app bundles kept as local reference material (e.g. WorkBuddy's app.asar,
 # unpacked for the workbuddy-clone project) — never commit/push these, local-only reference.
 wb-reference/
+
+# SpecStory's auto-saved chat-history transcripts — grows every session, already treated as
+# local-only by its own tooling (excluded from Cursor indexing, cloud sync disabled).
+.specstory/
