@@ -4,6 +4,7 @@ node_modules/
 out/
 dist/
 test-results/
+.DS_Store
 
 # Extracted third-party app bundles kept as local reference material (e.g. WorkBuddy's app.asar,
 # unpacked for the workbuddy-clone project) — never commit/push these, local-only reference.
