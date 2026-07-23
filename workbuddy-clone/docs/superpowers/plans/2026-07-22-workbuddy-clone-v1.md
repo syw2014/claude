@@ -16,6 +16,7 @@
 - No real LLM calls, no `CliDriver`, no results/artifacts panel, no voice input, no login, no auto-update (spec, "Explicitly out of scope").
 - App name/bundle id placeholder: package name `buddy-clone`, product name `BuddyClone`, bundle id `com.example.buddyclone` — spec left this open; rename later is a global find-replace across `package.json` and `electron-builder` config (not yet added in v1, no packaging step in this plan).
 - Color values: extracted from `../../../../2026-07-22/research/screenshots/*.png` during Task 21, not invented earlier.
+- Any manual `npm run dev` verification must run as `env -u ELECTRON_RUN_AS_NODE npm run dev` — this environment has `ELECTRON_RUN_AS_NODE=1` set ambiently (inherited from Cursor's own process tree, since Cursor is itself Electron), which forces any spawned Electron binary into plain-Node mode and crashes on `electron.app.whenReady()` with "Cannot read properties of undefined." This is separate from the known Electron-binary-extraction flake (also documented in the ledger) — check both if `npm run dev` misbehaves.
 
 ## Progress
 
@@ -2868,7 +2869,7 @@ import './theme.css'
 
 - [ ] **Step 4: Manual verify — controller does this, not the implementer**
 
-`npm run dev` spawns a real Electron GUI window, which does not reliably run inside an implementer subagent's sandbox (confirmed on Task 8: a subagent spent 28 minutes and 85 tool calls discovering that even `Electron --version` hangs indefinitely there, before any app code runs — this is not the ENOENT binary-extraction flake, which is a separate, real, fixable issue documented in the ledger). The implementer should skip this step, note in their report that it needs controller verification, and move on. The controller runs `npm run dev` after the task is otherwise done, confirms the sidebar has a light-gray background, main content is white/near-white, and the send button is a black pill — visually approximating the reference screenshots (exact-pixel matching is not required for v1) — then kills the dev process before proceeding to review.
+`npm run dev` spawns a real Electron GUI window, which does not reliably run inside an implementer subagent's sandbox (confirmed on Task 8: a subagent spent 28 minutes and 85 tool calls discovering that even `Electron --version` hangs indefinitely there, before any app code runs — this is not the ENOENT binary-extraction flake, which is a separate, real, fixable issue documented in the ledger). The implementer should skip this step, note in their report that it needs controller verification, and move on. The controller runs `env -u ELECTRON_RUN_AS_NODE npm run dev` (see Global Constraints — plain `npm run dev` crashes in this environment) after the task is otherwise done, confirms the sidebar has a light-gray background, main content is white/near-white, and the send button is a black pill — visually approximating the reference screenshots (exact-pixel matching is not required for v1) — then kills the dev process before proceeding to review.
 
 - [ ] **Step 5: Commit**
 
