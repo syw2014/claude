@@ -37,6 +37,12 @@ test('full task lifecycle: new task, streaming reply, follow-up, reopen', async 
       // created match (new tasks are prepended) in case more than one task shares this title.
       await window.getByRole('button', { name: '总结这份文档' }).first().click()
       await expect(window.getByRole('heading', { name: '总结这份文档', level: 1 })).toBeVisible()
+      // Assert replayed CONTENT, not just the heading (which is always present regardless of
+      // whether reopen actually restored anything) — this is what the final whole-branch review
+      // flagged as a false-green: the previous version of this assertion would pass even with
+      // the Critical same-session-reopen bug (tasksStore's `tasks[]` snapshot never updated with
+      // streamed events), since the heading comes from task.title, not from replayed events.
+      await expect(window.getByText('补充说明')).toBeVisible()
     } finally {
       await app.close()
     }

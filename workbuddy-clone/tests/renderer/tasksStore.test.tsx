@@ -73,4 +73,36 @@ describe('useTasksStore', () => {
     capturedCb?.({ type: 'task:completed', taskId: 'new-1' })
     expect(useTasksStore.getState().tasks[0].status).toBe('completed')
   })
+
+  it('preserves streamed events across a same-session reopen (not just a fresh restart)', async () => {
+    // Regression test for the Critical finding from the final whole-branch review: applyEvent
+    // used to update `tasks[].status` but never `tasks[].events`, so `tasks[]` stayed frozen at
+    // its creation-time snapshot. openTask() seeds activeEvents from that same array
+    // (`record?.events ?? []`), so reopening a task in the SAME session (no app restart, so
+    // loadTasks() never re-ran to pull the full history back from the JSON store) silently
+    // dropped every event streamed after creation — the user would watch a task complete, open
+    // a different task, then reopen the first one and see only the initial task:planned event.
+    let capturedCb: ((e: unknown) => void) | undefined
+    window.agentBridge = {
+      listTasks: vi.fn(async () => []),
+      createTask: vi.fn(async (input) => ({ id: 'new-1', ...input, status: 'running', events: [] })),
+      sendFollowUp: vi.fn(),
+      onEvent: vi.fn((_taskId, cb) => { capturedCb = cb; return () => {} }),
+      pickLocalFolder: vi.fn()
+    } as any
+
+    await useTasksStore.getState().submitNewTask({
+      title: 't', category: 'daily-office', workspacePath: '/tmp', permissionMode: 'sandboxed', modelChoice: 'Auto'
+    })
+    capturedCb?.({ type: 'message:markdown', taskId: 'new-1', text: 'the answer' })
+    capturedCb?.({ type: 'task:completed', taskId: 'new-1' })
+
+    // Simulate switching away then reopening in the same session — no reload, no restart.
+    useTasksStore.getState().openTask('new-1')
+
+    expect(useTasksStore.getState().activeEvents).toEqual([
+      { type: 'message:markdown', taskId: 'new-1', text: 'the answer' },
+      { type: 'task:completed', taskId: 'new-1' }
+    ])
+  })
 })
