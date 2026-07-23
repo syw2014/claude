@@ -6,6 +6,9 @@ interface IpcMainLike {
   handle(channel: string, fn: (event: unknown, ...args: any[]) => any): void
 }
 interface DialogLike {
+  // properties is optional (not string[]) to match Electron's real OpenDialogOptions —
+  // a required field here fails typecheck when the real `dialog` is passed in, even
+  // though every call site in this codebase always sets it.
   showOpenDialog(opts: { properties?: string[] }): Promise<{ canceled: boolean; filePaths: string[] }>
 }
 interface SenderLike {
