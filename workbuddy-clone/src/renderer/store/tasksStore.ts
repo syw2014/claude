@@ -18,6 +18,27 @@ interface TasksState {
   sendFollowUp(message: string): Promise<void>
 }
 
+// Terminal events carry a status change that must also land on the matching entry in `tasks`
+// (not just `activeEvents`) — otherwise TaskConversationView's `running` check (derived from
+// `task.status === 'running'`) never flips, since the renderer's `tasks` array is a snapshot
+// from creation time with no other path back to the main process's TaskStore. Missing this
+// left every task stuck showing "思考中..." forever after actually completing (caught by the
+// Task 22 e2e test — no unit test exercises a live status transition end-to-end).
+function statusForEvent(event: AgentEvent): TaskRecord['status'] | null {
+  if (event.type === 'task:completed') return 'completed'
+  if (event.type === 'task:failed') return 'failed'
+  if (event.type === 'task:needs_input') return 'needs_input'
+  return null
+}
+
+function applyEvent(state: TasksState, taskId: string, event: AgentEvent): Partial<TasksState> {
+  const status = statusForEvent(event)
+  return {
+    activeEvents: [...state.activeEvents, event],
+    tasks: status ? state.tasks.map((t) => (t.id === taskId ? { ...t, status } : t)) : state.tasks
+  }
+}
+
 export const useTasksStore = create<TasksState>((set, get) => ({
   tasks: [],
   activeTaskId: null,
@@ -32,7 +53,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     const record = get().tasks.find((t) => t.id === id)
     set({ activeTaskId: id, activeEvents: record?.events ?? [] })
     window.agentBridge.onEvent(id, (event) => {
-      set((state) => ({ activeEvents: [...state.activeEvents, event] }))
+      set((state) => applyEvent(state, id, event))
     })
   },
 
@@ -44,7 +65,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     // every task's first event (see Task 7's subscribe() replay fix for the mirror-image bug).
     set((state) => ({ tasks: [record, ...state.tasks], activeTaskId: record.id, activeEvents: record.events }))
     window.agentBridge.onEvent(record.id, (event) => {
-      set((state) => ({ activeEvents: [...state.activeEvents, event] }))
+      set((state) => applyEvent(state, record.id, event))
     })
   },
 
