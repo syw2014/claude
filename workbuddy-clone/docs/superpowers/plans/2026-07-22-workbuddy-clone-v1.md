@@ -285,7 +285,6 @@ export {}
 
 `src/renderer/main.tsx`:
 ```tsx
-import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 
@@ -2864,7 +2863,12 @@ body {
 .composer { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; margin: 12px; }
 .composer textarea { width: 100%; border: none; resize: none; font-size: 14px; outline: none; }
 .composer__footer { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-.composer__footer button:last-child { background: var(--accent-bg); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+/* Direct-child combinator, not a plain descendant selector — found necessary during Task 21:
+   ModelPicker/WorkspacePicker render their own dropdown buttons nested inside .composer__footer,
+   and the last such button is :last-child of its own dropdown div. A descendant-combinator
+   selector would incorrectly paint that nested button as a black pill too when the dropdown is
+   open; `>` restricts the match to the send button, which is .composer__footer's own direct child. */
+.composer__footer > button:last-child { background: var(--accent-bg); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
 ```
 
 - [ ] **Step 3: Import the stylesheet**
