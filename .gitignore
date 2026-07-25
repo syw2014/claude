@@ -13,3 +13,4 @@ wb-reference/
 # SpecStory's auto-saved chat-history transcripts — grows every session, already treated as
 # local-only by its own tooling (excluded from Cursor indexing, cloud sync disabled).
 .specstory/
+.DS_Store
