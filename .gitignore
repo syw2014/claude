@@ -14,3 +14,13 @@ wb-reference/
 # local-only by its own tooling (excluded from Cursor indexing, cloud sync disabled).
 .specstory/
 .DS_Store
+
+# Large media/binary production assets (storyboard frames, reference stills, video clips,
+# packaged archives) — keep the script/prompt text in git, but these are local-only.
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.mp4
+*.mov
+*.zip
