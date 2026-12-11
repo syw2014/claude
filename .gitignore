@@ -1,3 +1,6 @@
+.env
+.env.*
+!.env.example
 .claude/settings.local.json
 .superpowers/
 node_modules/
@@ -24,3 +27,7 @@ wb-reference/
 *.mp4
 *.mov
 *.zip
+*.wav
+*.mp3
+*.pyc
+__pycache__/
