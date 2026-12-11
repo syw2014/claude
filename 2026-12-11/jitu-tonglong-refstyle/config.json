@@ -1,0 +1,17 @@
+{
+  "brand": "思维小课堂",
+  "title": "鸡兔同笼",
+  "problem": {
+    "heads": 35,
+    "feet": 94
+  },
+  "challenge": {
+    "heads": 20,
+    "feet": 56
+  },
+  "voice": {
+    "name": "zh-CN-XiaoxiaoNeural",
+    "rate": "-4%"
+  },
+  "output": "鸡兔同笼-假设法-竖屏-原片风格版.mp4"
+}
